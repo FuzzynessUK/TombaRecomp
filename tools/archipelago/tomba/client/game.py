@@ -1,0 +1,251 @@
+from __future__ import annotations
+import asyncio
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .client import TombaContext
+
+from CommonClient import logger
+
+from ..constants import (
+    GameState,
+    EventStatus,
+    Addresses,
+    Regions,
+    CustomCommand,
+    Events,
+)
+from .handlers.inventory import InventoryHandler
+from .handlers.pickup import PickupHandler
+from .handlers.warp import WarpHandler
+from .handlers.transition import TransitionHandler
+from .handlers.events import EventsHandler
+from .handlers.door import DoorHandler, Doors
+from .handlers.message import MessageHandler
+from .handlers.player import PlayerHandler
+from .handlers.game_state import GameStateHandler
+from .emulators.emulator import Emulator, CORE_TYPE, EmulatorStatus
+from .emulators.retroarch import RetroArch
+from .emulators.bizhawk import BizHawk
+from ..sections import Sections, Section
+from ..events import EventData
+from .patcher import Patcher
+
+
+class TombaException(Exception):
+    pass
+
+
+class TombaGame:
+    """Interface with the game itself"""
+
+    ctx: TombaContext
+    patcher: Patcher
+    playstation: Emulator
+    section: Section
+
+    previous_status: GameState
+
+    inventory_handler: InventoryHandler
+    pickup_handler: PickupHandler
+    warp_handler: WarpHandler
+    events_handler: EventsHandler
+    doors_handler: DoorHandler
+    transition_handler: TransitionHandler
+    state_handler: GameStateHandler
+
+    def __init__(self, ctx: TombaContext, emulator_address="127.0.0.1", emulator_port=55355):
+        self.ctx = ctx
+
+        self.emulator_address = emulator_address
+        self.emulator_port = emulator_port
+        self.should_reset_auth = False
+
+        self.status = GameState.UNKNOWN
+        self.section: Section = Section(0xFF, 0xFF)
+
+        self.playstation: Emulator
+
+        self.should_update_entrances = False
+
+        self.inventory_handler = InventoryHandler(self.ctx, self)
+        self.pickup_handler = PickupHandler(self.ctx, self)
+        self.warp_handler = WarpHandler(self.ctx, self)
+        self.events_handler = EventsHandler(self.ctx, self)
+        self.doors_handler = DoorHandler(self.ctx, self)
+        self.message_handler = MessageHandler(self.ctx, self)
+        self.player_handler = PlayerHandler(self.ctx, self)
+        self.transition_handler = TransitionHandler(self.ctx, self)
+        self.state_handler = GameStateHandler(self.ctx, self)
+
+    async def wait_for_emulator_connection(self):
+        logger.info("Waiting on connection to emulator...")
+
+        emulator: Emulator | None = None
+        while True:
+            if emulator is None:
+                if hasattr(self.ctx, "slot_data"):
+                    if self.ctx.slot_data["emulator"] is RetroArch.ID:
+                        emulator = RetroArch(self.emulator_address, self.emulator_port)
+                    else:
+                        emulator = BizHawk(self.emulator_address, self.emulator_port)
+            else:
+                try:
+                    if not await emulator.connect():
+                        continue
+
+                    version = await emulator.get_version()
+                    status, core_type, rom_name, _ = await emulator.get_status()
+
+                    if (status == EmulatorStatus.PAUSED or status == EmulatorStatus.PLAYING) and core_type == CORE_TYPE:
+                        break
+                except (BlockingIOError, TimeoutError, ConnectionResetError):
+                    await asyncio.sleep(1.0)
+
+            await asyncio.sleep(1.0)
+
+        self.playstation = emulator
+        self.patcher = Patcher(emulator)
+        logger.info(f"Connected to {emulator.name} version {version} running {rom_name}")
+
+    async def play_sfx(self, sfx_id: int):
+        await self.playstation.write_memory(Addresses.PLAY_SFX, sfx_id.to_bytes())
+
+    async def set_music(self, music_id: int):
+        await self.playstation.write_memory(Addresses.PARAM_A0, music_id.to_bytes())
+        await self.set_command(CustomCommand.SET_MUSIC)
+
+    async def show_event(self, event: EventData, status: EventStatus):
+        is_cleared = status == EventStatus.CLEARED
+        await self.message_handler.print_event(event.name, is_cleared)
+
+    async def get_command(self, command_mask=0xFF) -> int:
+        command = (await self.playstation.async_read_memory(Addresses.CUSTOM_COMMAND))[0]
+        return command & command_mask
+
+    async def set_command(self, command_mask):
+        command = await self.get_command()
+        command |= command_mask
+
+        await self.playstation.write_memory(Addresses.CUSTOM_COMMAND, command.to_bytes())
+
+    async def get_saved_archipelago_index(self) -> int | None:
+        """Give saved last index of item received from Archipelago.
+
+        Returns:
+            int: The last successfully processed item index.
+            None: If we can't read it yet (not patched or emulator issue)
+        """
+        if not await self.patcher.is_patched():
+            return None
+
+        # Assumes Tomba! set this to zero at game start
+        stored_index = await self.playstation.read_memory_block(Addresses.ARCHIPELAGO_RECEIVED_INDEX, 2)
+        return int.from_bytes(stored_index, byteorder="big")
+
+    async def set_saved_archipelago_index(self, index):
+        index = index.to_bytes(2, byteorder="big")
+        await self.playstation.write_memory(Addresses.ARCHIPELAGO_RECEIVED_INDEX, index)
+
+    async def get_ap_score(self):
+        ap_score_raw = await self.playstation.read_memory_block(Addresses.AP_SCORE, 4)
+        return int.from_bytes(ap_score_raw, byteorder="little")
+
+    async def set_ap_score(self, value: int):
+        await self.playstation.write_memory(Addresses.AP_SCORE, value.to_bytes(4, byteorder="little"))
+
+    async def on_new_game_start(self):
+        # When entrance randomization is enabled, we disable haunted mansion initial events
+        if self.ctx.slot_data.get("entrance_randomization", False):
+            await self.events_handler.clear(Events.A_DRINK_FOR_GROWNUPS, is_silent=True)
+            await self.events_handler.clear(Events.ROAD_TO_BACCUS_LAKE, is_silent=True)
+
+            # Prevent issues when accessing that area later
+            await self.events_handler.clear(Events.CLEAR_THE_FOG, is_silent=True)
+
+            # Door will open from Baccus Village
+            # await self.playstation.write_memory(Doors.BACCUS_DOOR.address, 0x01.to_bytes())
+
+            # Door is open both side
+            await self.doors_handler.open(Doors.BACCUS_DOOR)
+
+            # Remove Clock Tower cinematics to prevent wrong door transition
+            await self.playstation.write_memory(0x09C368, 0x01.to_bytes())
+
+    async def patch_game(self):
+        if await self.patcher.patch_game():
+            if self.ctx.slot_data.get("entrance_randomization", False):
+                await self.patcher.patch_clear_the_fog()
+
+        if await self.state_handler.is_in_menu():
+            await self.check_inventory_patch()
+
+    async def check_inventory_patch(self):
+        # Patch only if the menu is fully loaded
+        if not await self.state_handler.is_in_menu():
+            return
+
+        if (await self.playstation.async_read_memory(Addresses.GAME_STATE_4))[0] != 0x03:
+            return
+
+        # Fix Yan's Lunch Box
+        await self.patcher.patch_inventory_yans_lunch_box()
+
+        # Fix Flower Tears
+        if await self.patcher.is_inventory_flower_tears_patched():
+            return
+
+        # Patch only if its unpurified
+        if self.section != Sections.CHARITY_SQUARE or await self.warp_handler.is_purified(
+            Regions.FOREST_OF_100_FLOWERS
+        ):
+            return
+
+        await self.patcher.patch_inventory_flower_tears()
+
+    async def update_section(self):
+        area_id = (await self.playstation.async_read_memory(Addresses.SELECTED_AREA))[0]
+        section_id = (await self.playstation.async_read_memory(Addresses.SELECTED_SECTION))[0]
+        new_section = Section(area_id, section_id)
+
+        status = await self.state_handler.get_status()
+        if status == GameState.TITLE:
+            self.section = Section(0xFF, 0xFF)
+
+        if new_section != self.section and await self.state_handler.is_playing(status):
+            old_section = self.section
+            self.section = new_section
+            logger.debug(f"Player is now entering: {self.section}")
+
+            self.should_update_entrances = True
+
+            await self.warp_handler.handle_leaving(old_section, to=self.section)
+            await self.warp_handler.handle(self.section, coming_from=old_section)
+
+        if await self.state_handler.is_in_menu(status):
+            self.should_update_entrances = True
+
+        elif self.should_update_entrances:
+            if await self.transition_handler.update_transitions(new_section):
+                self.should_update_entrances = False
+
+    async def update_events(self):
+        await self.events_handler.update_events()
+
+    async def update_inventory(self):
+        """Checks modification to the player inventory and
+        tries to give items manually added"""
+        await self.inventory_handler.update_inventory()
+
+    async def update_messages(self):
+        await self.message_handler.update_messages()
+
+    async def update_deathlink(self):
+        await self.player_handler.update_deathlink()
+
+    async def update_status(self):
+        await self.state_handler.update_status()
+
+    async def keep_alive(self):
+        """Raise error if the emulator is no longer working"""
+        await self.playstation.keep_alive()

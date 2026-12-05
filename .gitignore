@@ -70,3 +70,4 @@ jp/saves/
 
 # APCpp data package cache (written next to the exe at run time)
 .datapkg-cache/
+tomba_popup_glyphs.txt

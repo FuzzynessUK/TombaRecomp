@@ -10,7 +10,10 @@
 // callbacks only put events into a locked queue here, and the game takes them
 // out with poll_event(). APCpp's own message queue has no lock, so it is only
 // ever read from inside those callbacks, on APCpp's thread, and copied into a
-// locked queue of our own for poll_message().
+// locked queue of our own for poll_message(). Whatever can be sent from inside
+// a callback is (the DeathLink tag, the drain echo); checks, the goal and
+// deaths are sent from the game's thread, as every APCpp game does, once a
+// frame at most.
 
 #include <cstdint>
 #include <functional>
@@ -49,9 +52,14 @@ namespace tombaap {
         bool item_send = false;     // an item changing hands (ours or others')
         bool item_recv = false;     // an item arriving for us ("Received X from Y")
         std::string text;
-        std::string item;           // item_send: what, named in its own game
-        std::string sender;         // item_send: who found it
+        std::string item;           // what, named in its own game
+        std::string sender;         // who found it
         std::string receiver;       // item_send: who it is for
+        // item_recv: the item's index in the server's list (as in Event), when
+        // known. APCpp reports the item and its message separately; this pairs
+        // them, so the game can say who sent it.
+        bool has_index = false;
+        uint32_t index = 0;
     };
 
     // Where APCpp's own log lines go. Set before connect().
@@ -61,10 +69,18 @@ namespace tombaap {
     void disconnect();
     Status status();
     int our_slot();
+    // The slot name connected with (what other clients see as the source of
+    // our DeathLinks and the sender of our items).
+    std::string our_name();
 
     void send_locations(const std::vector<int64_t>& location_ids);
     void send_goal_complete();
-    // DeathLink: APCpp sends nothing unless the slot has it on.
+    // DeathLink. Tomba's slot_data calls the option "deathlink", which APCpp's
+    // own DeathLink support does not read, so it is done here over APCpp's
+    // Bounce calls: a slot with deathlink on gets the connection tagged (from
+    // APCpp's thread, as the slot_data arrives), after which deaths arrive as
+    // DeathReceived events and send_death() sends one.
+    bool deathlink();
     void send_death(const std::string& cause);
 
     bool poll_event(Event& out);

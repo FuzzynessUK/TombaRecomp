@@ -1,10 +1,12 @@
 #include "tomba_archipelago_client.h"
+#include "tomba_archipelago_json.h"
 
 // By its path, so no other "Archipelago.h" on the include path can stand in.
 #include "../../lib/APCpp/Archipelago.h"
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <deque>
 #include <exception>
 #include <mutex>
@@ -25,7 +27,20 @@ namespace {
     std::deque<Event> events;       // guarded by queue_mutex
     std::deque<Message> messages;   // guarded by queue_mutex
     uint32_t item_index = 0;        // guarded by queue_mutex
+    std::string slot_name;          // guarded by queue_mutex
     std::atomic<bool> active{ false };
+    std::atomic<bool> deathlink_on{ false };
+
+    // APCpp's thread only (or with it stopped):
+    // Indices of notified items whose "Received X from Y" message has not
+    // been read yet. APCpp queues each such message just after reporting its
+    // item, in the same order, so they pair up first come, first served.
+    std::deque<uint32_t> awaiting_sender;
+    // A message APCpp queues is only read when it next calls us, which a
+    // chat or item message does not do. After items arrive we bounce a
+    // packet to our own slot; its echo calls us and the messages get read.
+    bool drain_ping_out = false;
+    constexpr const char* drain_tag = "TombaRecompDrain";
 
     std::mutex log_mutex;
     std::function<void(const std::string&)> log_out;   // guarded by log_mutex
@@ -81,6 +96,11 @@ namespace {
                     out.item_recv = true;
                     out.item = recv->item;
                     out.sender = recv->sendPlayer;
+                    if (!awaiting_sender.empty()) {
+                        out.has_index = true;
+                        out.index = awaiting_sender.front();
+                        awaiting_sender.pop_front();
+                    }
                 }
                 std::lock_guard<std::mutex> lock{ queue_mutex };
                 if (messages.size() < max_queued) {
@@ -100,8 +120,25 @@ namespace {
         }
     }
 
+    // On APCpp's thread: our own slot echoes this back, which calls
+    // on_bounced, which reads the messages queued meanwhile.
+    void send_drain_ping() {
+        if (drain_ping_out) return;
+        int slot = AP_GetPlayerID();
+        if (slot <= 0) return;
+        drain_ping_out = true;
+        std::vector<int64_t> slots{ slot };
+        std::vector<std::string> tags{ drain_tag };
+        AP_Bounce b;
+        b.slots = &slots;
+        b.tags = &tags;
+        b.data = "{}";
+        AP_SendBounce(b);
+    }
+
     void on_items_cleared() {
         drain_messages();
+        awaiting_sender.clear();
         std::lock_guard<std::mutex> lock{ queue_mutex };
         item_index = 0;
         // The whole list is coming again, so items not yet taken go.
@@ -113,10 +150,18 @@ namespace {
 
     void on_item_received(int64_t item, bool notify) {
         drain_messages();
-        std::lock_guard<std::mutex> lock{ queue_mutex };
-        uint32_t index = item_index++;
-        if (events.size() < max_queued) {
-            events.push_back(make_event(EventType::ItemReceived, item, index, notify));
+        uint32_t index;
+        {
+            std::lock_guard<std::mutex> lock{ queue_mutex };
+            index = item_index++;
+            if (events.size() < max_queued) {
+                events.push_back(make_event(EventType::ItemReceived, item, index, notify));
+            }
+        }
+        if (notify) {
+            // APCpp queues this item's message right after we return
+            if (awaiting_sender.size() < max_queued) awaiting_sender.push_back(index);
+            send_drain_ping();
         }
     }
 
@@ -125,18 +170,50 @@ namespace {
         push_event(make_event(EventType::LocationChecked, location));
     }
 
+    void set_deathlink_tags(bool on) {
+        deathlink_on = on;
+        std::vector<std::string> tags;
+        if (on) tags.push_back("DeathLink");
+        AP_UpdateTags(tags);
+    }
+
     void on_slot_data(const std::string& key, const std::string& value) {
+        if (key == "deathlink") {
+            // Here, on APCpp's thread, so the tag goes out in order
+            set_deathlink_tags(json::parse(value).truthy());
+        }
         Event e = make_event(EventType::SlotData);
         e.key = key;
         e.value = value;
         push_event(std::move(e));
     }
 
-    void on_death(std::string source, std::string cause) {
+    bool has_tag(const AP_Bounce& b, const char* tag) {
+        if (b.tags == nullptr) return false;
+        for (const std::string& t : *b.tags)
+            if (t == tag) return true;
+        return false;
+    }
+
+    // Every Bounced packet: our drain echo, and other players' DeathLinks.
+    void on_bounced(AP_Bounce b) {
         drain_messages();
+        if (has_tag(b, drain_tag)) {
+            drain_ping_out = false;
+            return;
+        }
+        if (!has_tag(b, "DeathLink") || !deathlink_on) return;
+        json::Value data = json::parse(b.data);
+        const json::Value* source = data.find("source");
+        const json::Value* cause = data.find("cause");
+        std::string who = source && source->type == json::Value::Type::String ? source->string : "";
+        {
+            std::lock_guard<std::mutex> lock{ queue_mutex };
+            if (who == slot_name) return;   // our own death coming back
+        }
         Event e = make_event(EventType::DeathReceived);
-        e.key = std::move(source);
-        e.value = std::move(cause);
+        e.key = who;
+        e.value = cause && cause->type == json::Value::Type::String ? cause->string : "";
         push_event(std::move(e));
     }
 
@@ -167,7 +244,12 @@ bool connect(const ConnectInfo& info) {
         events.clear();
         messages.clear();
         item_index = 0;
+        slot_name = info.slot;
     }
+    // APCpp's thread is stopped (disconnect() above), so these are ours
+    awaiting_sender.clear();
+    drain_ping_out = false;
+    deathlink_on = false;
     std::string address = strip_scheme(info.address);
     try {
         AP_Init(address.c_str(), game_name, info.slot.c_str(), info.password.c_str());
@@ -176,11 +258,10 @@ bool connect(const ConnectInfo& info) {
         AP_SetItemClearCallback(on_items_cleared);
         AP_SetItemRecvCallback(on_item_received);
         AP_SetLocationCheckedCallback(on_location_checked);
-        // DeathLink is offered on every connection; APCpp only turns it on
-        // (tags the connection, delivers deaths) when slot_data death_link
-        // is true, so a slot without it never sees one.
-        AP_SetDeathLinkSupported(true);
-        AP_SetDeathLinkRecvCallback(on_death);
+        // DeathLink is ours (see set_deathlink in the header): APCpp's own
+        // stays off, and every bounce comes to on_bounced.
+        AP_SetDeathLinkSupported(false);
+        AP_RegisterBouncedCallback(on_bounced);
         for (const std::string& key : info.slot_data_keys) {
             AP_RegisterSlotDataRawCallback(key, [key](std::string value) { on_slot_data(key, value); });
         }
@@ -249,11 +330,31 @@ void send_goal_complete() {
     }
 }
 
+std::string our_name() {
+    std::lock_guard<std::mutex> lock{ queue_mutex };
+    return slot_name;
+}
+
+bool deathlink() {
+    return deathlink_on;
+}
+
 void send_death(const std::string& cause) {
     OurCall guard;
-    if (active) {
-        AP_DeathLinkSend(cause);
+    if (!active || !deathlink_on) {
+        return;
     }
+    // The DeathLink packet every client sends (CommonClient.send_death)
+    double now = std::chrono::duration<double>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    std::string data = "{\"time\":" + std::to_string(now) +
+                       ",\"source\":" + json::quote(our_name()) +
+                       ",\"cause\":" + json::quote(cause) + "}";
+    std::vector<std::string> tags{ "DeathLink" };
+    AP_Bounce b;
+    b.tags = &tags;
+    b.data = data;
+    AP_SendBounce(b);
 }
 
 bool poll_event(Event& out) {
