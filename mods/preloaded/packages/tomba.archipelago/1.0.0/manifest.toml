@@ -1,0 +1,23 @@
+format_version = 5
+id = "tomba.archipelago"
+version = "1.0.0"
+name = "Archipelago"
+author = "Fuzzyness (recomp port), T4g1 and bosshunter (Tomba! apworld)"
+description = "Archipelago multiworld support, built into the game with APCpp. Connect from the launcher's Archipelago button."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94236"
+disc_sha256 = "25ada3dd51e70eb9f9218cd83fb02d73139750229fb44b012d62d183ab32eb13"
+
+[[feature]]
+id = "archipelago"
+name = "Archipelago"
+description = "Lets the launcher's Archipelago connection give you items and send your checks. Does nothing until you connect to a room."
+group = "Archipelago"
+default_enabled = true
+
+[[plugin]]
+feature = "archipelago"
+id = "tomba.archipelago"

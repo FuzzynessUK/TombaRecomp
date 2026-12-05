@@ -92,6 +92,55 @@ psxrecomp_add_playtest_diagnostics(psx-runtime
     GAME_ID "SCUS-94236" MOD_ID "tomba.diagnostics")
 
 target_sources(psx-runtime PRIVATE ${TOMBA_MOD_PLUGIN_SOURCES})
+
+# Archipelago (src/mods/tomba_archipelago*.cpp): the connection is APCpp's
+# (LGPL-2.1, lib/APCpp, built as a DLL beside the exe), as in Quest64-Recomp.
+# APCpp is built as its own CMake project: under MinGW it always adds a bundled
+# zlib as ZLIB::ZLIB, which the runtime already defines, and it expects to be
+# the top-level project for its mbedTLS include path.
+include(ExternalProject)
+set(TOMBA_APCPP_DIR "${CMAKE_BINARY_DIR}/APCpp")
+if(WIN32)
+    set(TOMBA_APCPP_DLL "${TOMBA_APCPP_DIR}/libAPCpp.dll")
+    set(TOMBA_APCPP_IMPLIB "${TOMBA_APCPP_DIR}/libAPCpp.dll.a")
+else()
+    set(TOMBA_APCPP_DLL "${TOMBA_APCPP_DIR}/libAPCpp${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    set(TOMBA_APCPP_IMPLIB "${TOMBA_APCPP_DLL}")
+endif()
+ExternalProject_Add(tomba_apcpp
+    SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lib/APCpp"
+    BINARY_DIR "${TOMBA_APCPP_DIR}"
+    CMAKE_GENERATOR "${CMAKE_GENERATOR}"
+    CMAKE_ARGS
+        -DCMAKE_BUILD_TYPE=Release
+        -DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}
+        -DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+        -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+        # MinGW's printf checks flag one of mbedTLS's debug formats; only a
+        # warning, but mbedTLS builds with -Werror by default.
+        -DMBEDTLS_FATAL_WARNINGS=OFF
+        # APCpp exports every symbol; keep the static runtime it links
+        # (libgcc_eh's _Unwind_Resume, ...) out of that, or it clashes with
+        # the game's own copy at link time.
+        "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--exclude-libs,ALL"
+    BUILD_COMMAND ${CMAKE_COMMAND} --build "${TOMBA_APCPP_DIR}" --target APCpp
+    INSTALL_COMMAND ""
+    BUILD_BYPRODUCTS "${TOMBA_APCPP_DLL}" "${TOMBA_APCPP_IMPLIB}")
+add_library(APCpp SHARED IMPORTED)
+set_target_properties(APCpp PROPERTIES
+    IMPORTED_LOCATION "${TOMBA_APCPP_DLL}"
+    IMPORTED_IMPLIB "${TOMBA_APCPP_IMPLIB}")
+add_dependencies(APCpp tomba_apcpp)
+target_link_libraries(psx-runtime PRIVATE APCpp)
+# The Archipelago panel draws with the launcher's own Dear ImGui.
+target_include_directories(psx-runtime PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src"
+    "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui")
+add_custom_command(TARGET psx-runtime POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        $<TARGET_FILE:APCpp> $<TARGET_FILE_DIR:psx-runtime>)
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(psx-runtime PRIVATE
         "$<$<CONFIG:Release>:-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=.>"
@@ -99,6 +148,10 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 if(TARGET psx-runtime-pgxp)
     target_sources(psx-runtime-pgxp PRIVATE ${TOMBA_MOD_PLUGIN_SOURCES})
+    target_link_libraries(psx-runtime-pgxp PRIVATE APCpp)
+    target_include_directories(psx-runtime-pgxp PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src"
+        "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui")
 endif()
 
 set(_tomba_geometry_targets psx-runtime)

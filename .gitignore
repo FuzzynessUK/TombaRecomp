@@ -67,3 +67,6 @@ tools/_toolchain_cache/
 /owner-playtest/
 /launch-temp/
 jp/saves/
+
+# APCpp data package cache (written next to the exe at run time)
+.datapkg-cache/

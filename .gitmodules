@@ -7,3 +7,6 @@
 	path = recomp-ui
 	url = https://github.com/RetroPortingToolKit/recomp-ui.git
 	branch = master
+[submodule "lib/APCpp"]
+	path = lib/APCpp
+	url = https://github.com/N00byKing/APCpp
