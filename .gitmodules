@@ -1,12 +1,12 @@
 [submodule "psxrecomp"]
 	path = psxrecomp
-	url = https://github.com/RetroPortingToolKit/psxrecomp.git
-	branch = master
+	url = https://github.com/FuzzynessUK/psxrecomp.git
+	branch = archipelago
 
 [submodule "recomp-ui"]
 	path = recomp-ui
-	url = https://github.com/RetroPortingToolKit/recomp-ui.git
-	branch = master
+	url = https://github.com/FuzzynessUK/recomp-ui.git
+	branch = archipelago
 [submodule "lib/APCpp"]
 	path = lib/APCpp
 	url = https://github.com/N00byKing/APCpp
