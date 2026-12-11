@@ -47,6 +47,22 @@ static int tomba_widescreen_retained_scene(void) {
     /* Guest objects can finish before their submitted frontbuffer is replaced. */
     return PSX_MOD_SCENE_UNTIL_FLIP;
 }
+/* Rooms whose backdrop is a single 4:3 image: their wide margins can only
+ * show wrapped or stale art (seen after Baron's warp into the gate room),
+ * so they are always presented 4:3 with black borders. {area, section}. */
+static const uint16_t tomba_widescreen_43_rooms[][2] = {
+    { 2, 5 },  /* the gate room by the Million Year Old Man (Baron warp) */
+    { 2, 4 },  /* the Million Year Old Man's room */
+};
+static int tomba_widescreen_native_scene(void) {
+    if (!tomba_widescreen_enabled || !psx_mod_game_started()) return 0;
+    unsigned area = psx_mod_read_half(0x8009BCC8u);
+    unsigned section = psx_mod_read_half(0x8009BCCAu);
+    for (unsigned i = 0; i < sizeof tomba_widescreen_43_rooms / sizeof *tomba_widescreen_43_rooms; ++i)
+        if (tomba_widescreen_43_rooms[i][0] == area && tomba_widescreen_43_rooms[i][1] == section)
+            return 1;
+    return 0;
+}
 extern void tomba_widescreen_residency_activate(void);
 
 /* Moving the guest camera itself under-shifts slower parallax backdrops.
@@ -106,6 +122,7 @@ static void tomba_widescreen_activate(void) {
     tomba_widescreen_enabled = 1;
     psx_mod_set_world_scene_predicate(tomba_widescreen_world_scene_present);
     psx_mod_set_retained_scene_predicate(tomba_widescreen_retained_scene);
+    psx_mod_set_native_scene_predicate(tomba_widescreen_native_scene);
     tomba_widescreen_residency_activate();
     tomba_widescreen_scripts_activate();
     psx_mod_set_adaptive_backdrop_preload(1);

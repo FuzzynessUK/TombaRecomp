@@ -14,6 +14,7 @@ from .items import ItemHandler, ItemData, TombaItem, PANTS
 from .sections import Section, Sections
 from .helpers import HasStarted, HasCleared, Started, Cleared, Rules
 from .events import EventHandler
+from .open_world import start_cleared_events, start_open_events
 from .bitutils import Bitmask, Trigger
 
 if TYPE_CHECKING:
@@ -352,7 +353,7 @@ class LocationHandler:
             "Push the Boulder",
             Sections.WATCH_TOWER.name,
             Items.DIRTY_MIRROR,
-            at=Bitmask(0x09BF27, 0x01),
+            at=Bitmask(0x09BF23, 0x02),
         ),
         ItemLocData(
             "Find the seeds",
@@ -534,7 +535,7 @@ class LocationHandler:
             Sections.MUSHROOM_FOREST.name,
             Items.CHARITY_WINGS,
             Sections.MUSHROOM_FOREST,
-            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BE1F, 0x04),
         ),
         ChestLocData(
@@ -945,7 +946,7 @@ class LocationHandler:
             "Green Evil Pig Bag Chest",
             Regions.LAVA_CAVES,
             Items.GREEN_EVIL_PIG_BAG,
-            rule=Has(Items.THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD62, 0x10),
         ),
         ItemLocData(
@@ -953,6 +954,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.BUNK_FLOWER,
             Sections.LAVA_CAVES,
+            rule=Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD5F, 0x08),
         ),
         ItemLocData(
@@ -960,6 +962,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.BUNK_FLOWER,
             Sections.LAVA_CAVES,
+            rule=Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD5F, 0x10),
         ),
         ItemLocData(
@@ -967,6 +970,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.BUNK_FLOWER,
             Sections.LAVA_CAVES,
+            rule=Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD5F, 0x20),
         ),
         ItemLocData(
@@ -974,6 +978,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.BUNK_FLOWER,
             Sections.LAVA_CAVES,
+            rule=Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD5F, 0x80),
         ),
         ItemLocData(
@@ -981,6 +986,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.BUNK_FLOWER,
             Sections.LAVA_CAVES,
+            rule=Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD5F, 0x40),
         ),
         ItemLocData(
@@ -988,6 +994,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.BUNK_FLOWER,
             Sections.LAVA_CAVES,
+            rule=Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD60, 0x02),
         ),
         ItemLocData(
@@ -995,6 +1002,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.BUNK_FLOWER,
             Sections.LAVA_CAVES,
+            rule=Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD60, 0x01),
         ),
         ItemLocData(
@@ -1009,7 +1017,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.MAX_VITALITY_1,
             Sections.LAVA_CAVES,
-            rule=Has(Items.HUNDRED_YEAR_OLD_KEY),
+            rule=Has(Items.HUNDRED_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD62, 0x01),
         ),
         ChestLocData(
@@ -1017,7 +1025,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.ONE_UP,
             Sections.LAVA_CAVES,
-            rule=Has(Items.HUNDRED_YEAR_OLD_KEY),
+            rule=Has(Items.HUNDRED_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x08),
         ),
         ChestLocData(
@@ -1025,7 +1033,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.ONE_UP,
             Sections.LAVA_CAVES,
-            rule=Has(Items.THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x20),
         ),
         ChestLocData(
@@ -1033,7 +1041,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.ONE_UP,
             Sections.LAVA_CAVES,
-            rule=Has(Items.THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD62, 0x04),
         ),
         ChestLocData(
@@ -1041,7 +1049,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.ONE_UP,
             Sections.LAVA_CAVES,
-            rule=Has(Items.THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD62, 0x04),
         ),
         ChestLocData(
@@ -1049,7 +1057,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.ONE_UP,
             Sections.LAVA_CAVES,
-            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD62, 0x08),
         ),
         ChestLocData(
@@ -1057,7 +1065,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.ONE_UP,
             Sections.LAVA_CAVES,
-            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x40),
         ),
         ChestLocData(
@@ -1065,7 +1073,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.ONE_UP,
             Sections.LAVA_CAVES,
-            rule=Has(Items.MILLION_YEAR_OLD_KEY),
+            rule=Has(Items.MILLION_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x80),
         ),
         ChestLocData(
@@ -1073,7 +1081,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.ONE_UP,
             Sections.LAVA_CAVES,
-            rule=Has(Items.MILLION_YEAR_OLD_KEY),
+            rule=Has(Items.MILLION_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x80),
         ),
         ItemLocData(
@@ -1088,7 +1096,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.CHARITY_WINGS,
             Sections.LAVA_CAVES,
-            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x10),
         ),
         ChestLocData(
@@ -1096,7 +1104,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.CHARITY_WINGS,
             Sections.LAVA_CAVES,
-            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.TEN_THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x10),
         ),
         ChestLocData(
@@ -1104,7 +1112,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.CHARITY_WINGS,
             Sections.LAVA_CAVES,
-            rule=Has(Items.THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x02),
         ),
         ChestLocData(
@@ -1112,7 +1120,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.CHARITY_WINGS,
             Sections.LAVA_CAVES,
-            rule=Has(Items.THOUSAND_YEAR_OLD_KEY),
+            rule=Has(Items.THOUSAND_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x02),
         ),
         ChestLocData(
@@ -1120,7 +1128,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.LARGE_LUNCH_BOX,
             Sections.LAVA_CAVES,
-            rule=Has(Items.MILLION_YEAR_OLD_KEY),
+            rule=Has(Items.MILLION_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD62, 0x02),
         ),
         ChestLocData(
@@ -1128,7 +1136,7 @@ class LocationHandler:
             Regions.LAVA_CAVES_PURIFIED,
             Items.LUNCH_BOX,
             Sections.LAVA_CAVES,
-            rule=Has(Items.HUNDRED_YEAR_OLD_KEY),
+            rule=Has(Items.HUNDRED_YEAR_OLD_KEY) & Has(Items.FUNKY_PARASOL),
             at=Bitmask(0x09BD61, 0x04),
         ),
         # Baccus Village
@@ -2105,6 +2113,16 @@ er_forced_checks = [
 ]
 
 
+def is_leaf_butterfly(location: LocationData) -> bool:
+    """One of the 29 Leaf Butterflies caught in the wild"""
+    return (
+        isinstance(location, ItemLocData)
+        and location.trigger is not None
+        and location.item is not None
+        and location.item.name == Items.LEAF_BUTTERFLY
+    )
+
+
 def filter_locations_from_options(world: TombaWorld, locations: list[LocationData]) -> list[LocationData]:
     # Settings: Remove cleared event from locations
     if not world.options.cleared_event_rewards:
@@ -2113,6 +2131,16 @@ def filter_locations_from_options(world: TombaWorld, locations: list[LocationDat
     # Removed force cleared events from Randomization
     if world.options.entrance_randomization:
         locations = [location for location in locations if location.name not in er_forced_checks]
+
+    # Open world: events cleared at the start are not checks
+    open_cleared = [Cleared(name) for name in start_cleared_events(world)]
+    if open_cleared:
+        locations = [location for location in locations if location.name not in open_cleared]
+
+    # Settings: Leaf Butterflies not randomized: not checks (catching one gives
+    # nothing; the hand-in's Leaf Butterflies are in the item pool)
+    if not world.options.leaf_butterflies_randomized:
+        locations = [location for location in locations if not is_leaf_butterfly(location)]
 
     # Settings: Remove bonus chests from locations
     if not world.options.bonus_chests_randomized:
@@ -2146,8 +2174,10 @@ def create_regular_locations(world: TombaWorld) -> None:
         CHICK_4.place_locked_item(ItemHandler.create_item(world, Items.CHICK))
 
     # Force baron to be on the original location
-    BARON = world.get_location(get_name(Locations.BARON, Sections.DWARF_VILLAGE.name))
-    BARON.place_locked_item(ItemHandler.create_item(world, Items.BARON))
+    # (started with Baron: the location gives a random item instead)
+    if not world.options.start_with_baron:
+        BARON = world.get_location(get_name(Locations.BARON, Sections.DWARF_VILLAGE.name))
+        BARON.place_locked_item(ItemHandler.create_item(world, Items.BARON))
 
     if not world.options.optional_randomized:
         # Force Pipe
@@ -2161,13 +2191,22 @@ def create_regular_locations(world: TombaWorld) -> None:
 
 def create_events(world: TombaWorld) -> None:
     """Those event are considered cleared once the logic reach the specific region they are in"""
+    open_cleared = start_cleared_events(world)
+    open_started = start_open_events(world)
+    origin = world.get_region(world.origin_region_name)
     for event in EventHandler.event_table:
         region = world.get_region(event.region)
-        region.add_event(Started(event.name), location_type=TombaLocation, item_type=TombaItem)
+        # Open world: started (or cleared) when the game starts
+        started_region = origin if event.name in open_started else region
+        started_region.add_event(Started(event.name), location_type=TombaLocation, item_type=TombaItem)
 
         # Adds cleared as events instead of locations
-        if not world.options.cleared_event_rewards:
+        if not world.options.cleared_event_rewards and event.name not in open_cleared:
             region.add_event(Cleared(event.name), location_type=TombaLocation, item_type=TombaItem)
+
+    # Open world: cleared when the game starts
+    for name in open_cleared:
+        origin.add_event(Cleared(name), location_type=TombaLocation, item_type=TombaItem)
 
     # Add force cleared events from Randomization as events
     if world.options.entrance_randomization:

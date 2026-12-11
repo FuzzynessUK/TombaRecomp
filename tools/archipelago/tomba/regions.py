@@ -236,8 +236,9 @@ def get_randomizable_doors(player: int) -> list[Door]:
             end_id=0x01,
             back_start_id=0x03,
             back_end_id=0x04,
-            rule=lambda state: state.can_reach_location(Cleared(Events.WE_NEED_POWER), player),
-            related_events=[Events.WE_NEED_POWER],
+            # Powered by The Civilization Machine (cleared after We Need Power)
+            rule=lambda state: state.can_reach_location(Cleared(Events.THE_CIVILIZATION_MACHINE), player),
+            related_events=[Events.THE_CIVILIZATION_MACHINE],
         ),
         Door(
             "Middle Door",

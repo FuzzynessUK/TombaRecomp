@@ -158,10 +158,16 @@ class EventHandler:
             0x17,
             Events.A_MANS_BEST_FRIEND,
             Sections.DWARF_VILLAGE.name,
-            started_rule=HasStarted(Events.SAVE_THE_DWARVES),
+                        # Starts when Save the Dwarves is finished, not when it starts (vanilla saves;
+            # open world starts Save the Dwarves at once, so Started would be too early)
+            started_rule=HasCleared(Events.SAVE_THE_DWARVES),
             cleared_rule=HasCleared(Events.DELICIOUS_KNOWLEDGE_FRUIT) & HasCleared(Events.HEALING_HERBS_FOR_BARON),
         ),
-        EventData(0x18, Events.WHAT_IS_THIS, Sections.WATCH_TOWER.name, cleared_rule=HasCleared(Events.WE_NEED_POWER)),
+        # The elevator runs once The Civilization Machine is cleared (which in the
+        # normal game follows We Need Power; open world's Elevator gate clears it)
+        EventData(
+            0x18, Events.WHAT_IS_THIS, Sections.WATCH_TOWER.name, cleared_rule=HasCleared(Events.THE_CIVILIZATION_MACHINE)
+        ),
         EventData(
             0x19, Events.TREASURES_FROM_THE_MANSION, Regions.MANSION, started_rule=HasStarted(Events.THE_GREAT_ESCAPE)
         ),
@@ -395,7 +401,7 @@ class EventHandler:
             0x56,
             Events.HEALING_HERBS_FOR_BARON,
             Regions.WOBBLY_WHARF,
-            started_rule=HasStarted(Events.SAVE_THE_DWARVES),
+            started_rule=HasCleared(Events.SAVE_THE_DWARVES),  # see A Man's Best Friend
             cleared_rule=Has(Items.HEALING_HERBS) & CanReachRegion(Sections.DWARF_VILLAGE.name),
             related_regions=[Sections.DWARF_VILLAGE.name],
         ),
@@ -701,7 +707,10 @@ class EventHandler:
             & CanReachRegion(Sections.KEYHOLE_ROOM.name)
             & CanReachRegion(Regions.Y_CROSSING)
             & CanReachRegion(Regions.LUMBERJACK_FACTORY)
-            & CanReachRegion(Regions.IRON_CASTLE_ENTRANCE),
+            & CanReachRegion(Regions.IRON_CASTLE_ENTRANCE)
+            # Baron is the last friend: he has to be there
+            & Has(Items.BARON)
+            & HasCleared(Events.BARONS_STRENGTH),
             related_regions=[
                 Sections.DWARF_VILLAGE.name,
                 Sections.BACCUS_VILLAGE.name,

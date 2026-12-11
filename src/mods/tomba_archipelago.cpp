@@ -27,6 +27,10 @@ extern "C" {
 #include <mutex>
 #include <string>
 
+extern "C" void tomba_flower_tower_vblank(void);   // tomba_flower_tower.c
+
+extern "C" void tomba_ap_sprites_session_start(void);
+
 namespace {
     constexpr const char* options_file = "archipelago.ini";
 
@@ -203,17 +207,29 @@ namespace {
     // ---- per-frame game side ----
 
     void archipelago_vblank(void) {
+        tomba_flower_tower_vblank();
         tomba_ap_game::on_vblank();
     }
 
     void archipelago_activate(void) {
+        tomba_ap_sprites_session_start();
         connect_from_env_once();
     }
+}
+
+/* For other Tomba mods (C): nonzero while an Archipelago session is set up,
+ * so they leave item rewards to the client's location checks. */
+extern "C" int tomba_ap_active(void) {
+    tombaap::Status s = tombaap::status();
+    return s != tombaap::Status::Idle && s != tombaap::Status::Refused;
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_archipelago_plugin) {
     tombaap::set_log(log_line);
     recomp_launcher_set_host_panel("Archipelago", panel_draw, panel_button, nullptr);
     (void)psx_mod_register_activation_plugin("tomba.archipelago", archipelago_activate);
-    (void)psx_mod_register_vblank_plugin("tomba.archipelago", archipelago_vblank);
+    // One vblank plugin per package id: a second registration is refused
+    // without a word, which once silently stopped this client. Say so loudly.
+    if (!psx_mod_register_vblank_plugin("tomba.archipelago", archipelago_vblank))
+        std::fprintf(stderr, "archipelago: ERROR: vblank plugin refused (another mod took the tomba.archipelago id)\n");
 }

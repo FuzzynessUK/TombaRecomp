@@ -1,0 +1,23 @@
+format_version = 5
+id = "tomba.enhancement.warp-anywhere"
+version = "1.0.0"
+name = "Warp Anywhere"
+author = "FuzzynessUK"
+description = "Charity Wings and Baron work inside buildings too. Pig (boss) rooms stay closed."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94236"
+disc_sha256 = "25ada3dd51e70eb9f9218cd83fb02d73139750229fb44b012d62d183ab32eb13"
+
+[[feature]]
+id = "warp-anywhere"
+name = "Warp Anywhere"
+description = "Use Charity Wings and Baron inside buildings, such as the Haunted Mansion's rooms and the Underground Prison. They still can't be used in the pig (boss) rooms or during the story moments the game blocks them in. An Archipelago YAML can also turn this on."
+group = "Gameplay"
+default_enabled = false
+
+[[plugin]]
+feature = "warp-anywhere"
+id = "tomba.warp-anywhere"

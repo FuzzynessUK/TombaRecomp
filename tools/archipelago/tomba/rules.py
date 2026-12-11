@@ -2,13 +2,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from rule_builder.rules import Has, Rule
+from rule_builder.rules import CanReachRegion, Has, Rule, True_
 
-from .constants import Items, Events
-from .helpers import Cleared, Started, HasCleared
+from .constants import Items, Events, Regions
+from .sections import Sections
+from .helpers import Cleared, Started, HasCleared, HasStarted
 from .locations import LocationHandler, ItemLocData, filter_locations_from_options
 from .items import ItemHandler
 from .events import EventHandler
+from .open_world import start_cleared_events, start_open_events
 
 if TYPE_CHECKING:
     from .world import TombaWorld
@@ -77,11 +79,19 @@ def set_all_location_rules(world: TombaWorld) -> None:
 
 
 def set_all_events_rules(world: TombaWorld) -> None:
+    open_cleared = start_cleared_events(world)
+    open_started = start_open_events(world)
     for event in EventHandler.event_table:
-        set_rule(world, Started(event.name), event.started_rule)
+        # Open world: started at the start, no rule
+        if event.name not in open_started:
+            set_rule(world, Started(event.name), event.started_rule)
 
-        if not world.options.cleared_event_rewards:
+        # Open world: cleared at the start, no rule
+        if not world.options.cleared_event_rewards and event.name not in open_cleared:
             set_rule(world, Cleared(event.name), event.cleared_rule)
+
+
+GOLDEN_BUTTERFLY = "Golden Butterfly (" + Regions.HIDDEN_VILLAGE + ")"
 
 
 def set_rule(world: TombaWorld, location_name: str, rule: Rule[Any]):
@@ -91,7 +101,27 @@ def set_rule(world: TombaWorld, location_name: str, rule: Rule[Any]):
         if not world.options.chick_randomized:
             amount = 4
 
-        rule = Has(Items.CHICK, amount)
+        # Chicks the old man needs (the client changes the game's check to match)
+        amount = min(amount, world.options.chicks_required.value)
+        rule = Has(Items.CHICK, amount) if amount > 0 else True_()
+
+    # Leaf Butterflies the Charity Square hand-in needs (the client makes up
+    # the rest there)
+    if location_name in (Cleared(Events.LEAF_BUTTERFLIES), GOLDEN_BUTTERFLY):
+        butterflies = world.options.leaf_butterflies_required.value
+        rule = Has(Items.LEAF_BUTTERFLY, butterflies) if butterflies > 0 else True_()
+
+    # Bunk Flowers the Phoenix needs (the client changes the game's check to match)
+    bunk_flower_events = {
+        Cleared(Events.THE_MASTER_OF_THE_SKIES): CanReachRegion(Sections.PHOENIXS_NEST.name),
+        Cleared(Events.THE_PHOENIXS_FAVORITE): HasCleared(Events.LAVA_CAVES),
+    }
+    if location_name in bunk_flower_events:
+        event_name = location_name[: -len(" Cleared")]
+        flowers = world.options.bunk_flowers_required.value
+        rule = HasStarted(event_name) & bunk_flower_events[location_name]
+        if flowers > 0:
+            rule = rule & Has(Items.BUNK_FLOWER, flowers)
 
     world.set_rule(world.get_location(location_name), rule)
 

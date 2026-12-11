@@ -15,6 +15,18 @@
 
 extern "C" {
 #include "mod_plugins.h"
+// tomba_warp_anywhere_plugin.c: Charity Wings / Baron rules in the item menu;
+// flags 1 = indoors (YAML warp_indoors), 2 = Baron without events 0x31/0x32
+// (YAML start_with_baron)
+void tomba_warp_rules_apply(unsigned flags);
+// tomba_bunk_flowers.c: Bunk Flowers the game checks for (YAML bunk_flowers_required)
+void tomba_bunk_flowers_apply(unsigned required);
+// tomba_chicks.c: Chicks the 100 Year Old Man checks for (YAML chicks_required)
+void tomba_chicks_apply(unsigned required);
+// tomba_ap_sprites.c: pickups drawn as what they hold (YAML archipelago_sprites); per
+// location flag byte/mask: sprite (game id, 0x100 = Archipelago logo) and the vanilla item id
+void tomba_ap_sprites_set(const uint32_t* addresses, const uint8_t* masks, const uint16_t* shows,
+                          const uint8_t* vanilla, unsigned count);
 }
 
 #include <algorithm>
@@ -117,6 +129,7 @@ namespace A {
     constexpr uint32_t INVENTORY_ACCESSIBLE = 0x09C618;
     constexpr uint32_t TOMBA_STATE = 0x09C619;
     constexpr uint32_t TOMBA_WEAPON = 0x09C61A;
+    constexpr uint32_t TOMBA_PANTS = 0x09C61B;   // 0 Normal 1 Jumping 2 Dashing 3 Flash (applied on room load)
     constexpr uint32_t PURIFICATION_FLAGS = 0x9C62B;
     constexpr uint32_t MAGIC_EGGS_BROKEN_COUNT = 0x09C263;
     constexpr uint32_t GOLDEN_BOWL_STATUS = 0x09C3E7;
@@ -738,6 +751,7 @@ struct Game {
     }
 
     void on_new_game_start() {
+        if (slot_bool("open_world")) open_world_start();
         if (!slot_bool("entrance_randomization")) return;
         clear(E::A_DRINK_FOR_GROWNUPS, true);
         clear(E::ROAD_TO_BACCUS_LAKE, true);
@@ -746,8 +760,56 @@ struct Game {
         wr8(0x09C368, 0x01);   // no Clock Tower cinematic (wrong door transition)
     }
 
+    // Open world (apworld option open_world): the events the apworld lists are
+    // cleared at once (their checks are logic events there, not locations) or
+    // only started (open_world_started_events: their checks stay), and Tomba
+    // wears the pants the slot names (open_world_pants: pants byte, 2 =
+    // Dashing, 1 Jumping, 3 Flash, 0 = leave them; the player can keep a gate
+    // closed in the YAML), which show from the next room load.
+    static std::vector<uint8_t> slot_event_ids(const char* key) {
+        std::vector<uint8_t> out;
+        tombaap::json::Value ids = slot_value(key);
+        for (const tombaap::json::Value& v : ids.items) {
+            int64_t id = v.as_int(-1);
+            if (id >= 0 && id <= 0xFF && T().event_name_by_id.count((uint8_t)id)) out.push_back((uint8_t)id);
+        }
+        return out;
+    }
+    // Open world opens the Fog gate (event 0x02 Clear the Fog cleared at the start)
+    bool open_world_clears_fog() {
+        if (!slot_bool("open_world")) return false;
+        for (uint8_t id : slot_event_ids("open_world_cleared_events"))
+            if (std::string(T().event_name_by_id.at(id)) == E::CLEAR_THE_FOG) return true;
+        return false;
+    }
+
+    void open_world_start() {
+        log("Open world: opening the start gates");
+        for (uint8_t id : slot_event_ids("open_world_cleared_events")) {
+            const char* name = T().event_name_by_id.at(id);
+            clear(name, true);
+            // The Haunted Mansion gate: open Baccus Village's door as well, as
+            // the entrance randomizer does when it clears these events.
+            if (std::string(name) == E::A_DRINK_FOR_GROWNUPS) open(BACCUS_DOOR);
+            // The Lava Caves Fire gate: the caves purified (the fire is gone
+            // from the next room load), as catching the Green pig does.
+            if (std::string(name) == E::LAVA_CAVES)
+                wr8(A::PURIFICATION_FLAGS, (uint8_t)(rd8(A::PURIFICATION_FLAGS) | 0x04));
+        }
+        for (uint8_t id : slot_event_ids("open_world_started_events")) {
+            const char* name = T().event_name_by_id.at(id);
+            if (get_event_state(name) == UNDISCOVERED) start(name, true);
+        }
+        int64_t pants = slot_value("open_world_pants").as_int(0);
+        if (pants >= 1 && pants <= 3) wr8(A::TOMBA_PANTS, (uint8_t)pants);
+    }
+
     void patch_game() {
-        if (patcher_patch_game() && slot_bool("entrance_randomization")) patch_clear_the_fog();
+        // Clear the Fog set as the new game is made, before its first room
+        // loads: set later (open_world_start), the first room has already
+        // fenced the camera at the wind wall until the next load.
+        if (patcher_patch_game() && (slot_bool("entrance_randomization") || open_world_clears_fog()))
+            patch_clear_the_fog();
         if (is_in_menu()) check_inventory_patch();
     }
 
@@ -815,7 +877,69 @@ struct Game {
         if (!slot_bool("cleared_event_rewards") && !r.item_location) return false;
         if (slot_bool("entrance_randomization") && r.er_forced) return false;
         if (!slot_bool("bonus_chests_randomized") && r.bonus_chest) return false;
+        if (is_leaf_butterfly_row(r) && !butterflies_randomized()) return false;
         return true;
+    }
+
+    // ---------------- Leaf Butterflies ----------------
+    // leaf_butterflies_randomized off: the 29 caught in the wild are not
+    // checks (and, as every pickup, give nothing: the handler keeps them);
+    // the Leaf Butterflies are items of the pool. leaf_butterflies_required:
+    // how many the hand-in needs. The game's own count is 29: in Charity Square, with enough held,
+    // the rest is lent, and taken back on leaving without handing them in.
+    static bool is_leaf_butterfly_row(const LocationRow& r) {
+        return r.trigger_address && std::strncmp(r.name, "Leaf Butterfly ", 15) == 0;
+    }
+    bool butterflies_randomized() { return slot_value("leaf_butterflies_randomized").as_int(1) != 0; }
+    int butterflies_required() {
+        int64_t n = slot_value("leaf_butterflies_required").as_int(29);
+        return n >= 0 && n <= 29 ? (int)n : 29;
+    }
+
+    static constexpr int GAME_BUTTERFLIES = 29;
+    int butterflies_lent = 0;
+
+    // Adds without the "Found" message (the item list too if it was not held)
+    void add_silently(const ItemRow* it, int amount) {
+        uint8_t counter = get_inventory_counter();
+        if (get_item_amount(it->game_id) == 0) {
+            std::vector<uint8_t> stack = rdblock(A::INVENTORY_STACK, INVENTORY_STACK_SIZE);
+            if (std::find(stack.begin(), stack.begin() + counter, it->game_id) == stack.begin() + counter) {
+                if (counter >= 0xFF) return;
+                stack.insert(stack.begin(), it->game_id);
+                stack.pop_back();
+                wrblock(A::INVENTORY_STACK, stack);
+                wr8(A::INVENTORY_COUNTER, (uint8_t)(counter + 1));
+            }
+        }
+        set_item_amount(it->game_id, get_item_amount(it->game_id) + amount);
+    }
+
+    void update_butterflies() {
+        const ItemRow* lb = item(I::LEAF_BUTTERFLY);
+        if (!lb) return;
+        if (get_status() == GameState::TITLE) {
+            butterflies_lent = 0;
+            return;
+        }
+        const bool handed_in = is_cleared(E::LEAF_BUTTERFLIES);
+        const bool there = has_game_in_progress() && section == sec("CHARITY_SQUARE") && !handed_in;
+        if (butterflies_lent > 0) {
+            if (there) return;
+            // Left without handing them in: the loan back (unless the
+            // inventory is another one now, a save loaded)
+            if (!handed_in && get_item_amount(lb->game_id) == GAME_BUTTERFLIES) remove_item(lb, butterflies_lent);
+            butterflies_lent = 0;
+            return;
+        }
+        if (!there) return;
+        const int required = butterflies_required();
+        const int held = get_item_amount(lb->game_id);
+        if (required >= GAME_BUTTERFLIES || held < required || held >= GAME_BUTTERFLIES) return;
+        add_silently(lb, GAME_BUTTERFLIES - held);
+        butterflies_lent = GAME_BUTTERFLIES - held;
+        log("Leaf Butterflies: " + std::to_string(held) + " held, " + std::to_string(required) +
+            " needed: the rest lent for the hand-in");
     }
     bool is_missing(const LocationRow& r) { return in_slot(r) && !sent.count(r.id); }
 
@@ -1009,6 +1133,7 @@ struct Game {
             // Let's Ride the Raft cleared now would softlock We Need Power
             if (get_event_state(E::WE_NEED_POWER) != CLEARED) forget(E::LETS_RIDE_THE_RAFT);
             clear(E::I_NEED_A_BOMB);
+            finish_we_need_power();
         } else if (n == E::WE_NEED_POWER) {
             if (is_cleared(E::LETS_RIDE_THE_RAFT)) clear(E::LETS_RIDE_THE_RAFT);
         } else if (n == E::A_REAL_EVIL_PIG) {
@@ -1053,8 +1178,124 @@ struct Game {
         // HIDDEN_VILLAGE: the Python handler does nothing yet
     }
 
+    // Save the Dwarves out of order (open world starts it at once): the 7
+    // dwarves can all be rescued before Dwarf Language is learned. The game
+    // then holds the counter at 8 instead of finishing the event, and the
+    // language scene later sets it back to 1 (2026-12-10 user save), so it
+    // can never be finished: the village stays in its pre-rescue state and
+    // the events after it never start. Once all 7 are rescued (script vars
+    // 0x1D..0x23), finish it as the game does when the language comes first:
+    // event FF, village story var0 >= 6, var 0x13 = 4, language giver var8
+    // = 2, var 0x37 = 2 (values from vanilla saves). Applied on room entry so
+    // it never lands mid-scene; the village shows it from the next load.
+    // The vanilla finish also starts A Lost Child (0x0E), A Man's Best
+    // Friend (0x17, Baron the dog appears), What Is This? (0x18) and Healing
+    // Herbs for Baron (0x56), and sets var 0x15: done for saves that missed it.
+    // The game can run that finish a second time after A Lost Child is done
+    // (out-of-order dwarves), writing "started" over the cleared A Lost Child
+    // and What Is This? and village var0 7 back to 6 (2026-12-10 user save:
+    // card save had 0x0E/0x18 = 01 with the child's scene vars at done). The
+    // child never comes back, so the event and its checks are lost. Put them
+    // back: A Lost Child when its scene vars say done (var 0x1C = 5, 0x24 = 3,
+    // 0x25 = 6), What Is This? once The Civilization Machine is cleared (its
+    // apworld rule; the user's earlier state had both cleared).
+    void repair_refinished_dwarves() {
+        if (get_event_state(E::A_LOST_CHILD) == STARTED && rd8(0x09C228) == 5 &&
+            rd8(0x09C230) == 3 && rd8(0x09C231) == 6) {
+            log("A Lost Child: scene done but event reset, clearing it again");
+            clear(E::A_LOST_CHILD);
+            if (rd8(0x09C20C) == 6) wr8(0x09C20C, 7);
+        }
+        if (get_event_state(E::WHAT_IS_THIS) == STARTED && rd8(A::EVENT_FLAGS + 0x4D) == CLEARED) {
+            log("What Is This?: reset after The Civilization Machine, clearing it again");
+            clear(E::WHAT_IS_THIS);
+        }
+    }
+
+    void repair_save_the_dwarves() {
+        uint8_t dw = rd8(A::EVENT_FLAGS + 0x11);
+        if (dw == CLEARED) {
+            for (const char* e : { E::A_LOST_CHILD, E::A_MANS_BEST_FRIEND, E::WHAT_IS_THIS, E::HEALING_HERBS_FOR_BARON })
+                if (get_event_state(e) == UNDISCOVERED) start(e);
+            if (rd8(0x09C221) == 0) wr8(0x09C221, 1);
+            repair_refinished_dwarves();
+            return;
+        }
+        if (dw == UNDISCOVERED) return;
+        for (uint32_t i = 0; i < 7; ++i)
+            if (rd8(0x09C229 + i) != 1) return;
+        log("Save the Dwarves: all dwarves rescued, finishing the event");
+        if (get_event_state(E::BEGINNERS_DWARF_LANGUAGE) != CLEARED) clear(E::BEGINNERS_DWARF_LANGUAGE);
+        clear(E::SAVE_THE_DWARVES);
+        if (rd8(0x09C20C) < 6) wr8(0x09C20C, 6);
+        if (rd8(0x09C213) < 4) wr8(0x09C213, 4);
+        wr8(0x09C214, 2);
+        if (rd8(0x09C243) == 0) wr8(0x09C243, 2);
+        for (const char* e : { E::A_LOST_CHILD, E::A_MANS_BEST_FRIEND, E::WHAT_IS_THIS, E::HEALING_HERBS_FOR_BARON })
+            if (get_event_state(e) == UNDISCOVERED) start(e);
+        if (rd8(0x09C221) == 0) wr8(0x09C221, 1);
+    }
+
+    // We Need Power out of order (open world's Elevator gate clears The
+    // Civilization Machine at the start): the game finishes We Need Power in
+    // the Civilization Machine step (vanilla saves: 0x49 and 0x4D go FF
+    // together, after the rusty door is bombed, and Let's Ride the Raft
+    // starts), which then never comes - the event stays started after the
+    // bomb (user, 2026-12-10). Once the rusty door is broken with the power
+    // already on, finish it the same way.
+    void finish_we_need_power() {
+        if (rd8(A::EVENT_FLAGS + 0x66) != CLEARED || rd8(A::EVENT_FLAGS + 0x4D) != CLEARED) return;
+        if (get_event_state(E::WE_NEED_POWER) == CLEARED) return;
+        log("We Need Power: rusty door broken with the power on, finishing the event");
+        clear(E::WE_NEED_POWER);
+        // (after a forget queued by the rusty door handler too; the We Need Power
+        // handler clears it again if its check was already sent)
+        if (get_event_state(E::LETS_RIDE_THE_RAFT) != STARTED) start(E::LETS_RIDE_THE_RAFT);
+    }
+
+    // Checks the server never got. Two ways they went missing (user,
+    // 2026-12-10, Big Keyhole, Unbreakable Wire, the medals...): a check made
+    // while the connection was down is marked sent but goes nowhere
+    // (send_locations does nothing when inactive), and the event watch only
+    // sends on a change it sees. Each room entry sends the "Cleared" check and
+    // rewards of every cleared event, and every check marked sent, that the
+    // server does not list as checked (it ignores repeats).
+    void resend_missing_checks() {
+        std::set<int64_t> server;
+        {
+            std::lock_guard<std::mutex> lock{ g_mutex };
+            server = g_server_checked;
+        }
+        std::vector<uint8_t> flags = rdblock(A::EVENT_FLAGS, 0xFF);
+        std::vector<int64_t> fresh;   // never marked sent: through check_locations
+        for (uint32_t id = 0; id < 0xFF; ++id) {
+            if (flags[id] != CLEARED) continue;
+            auto it = T().event_name_by_id.find((uint8_t)id);
+            if (it == T().event_name_by_id.end()) continue;
+            const std::string name = it->second;
+            auto loc = T().location_by_name.find(Cleared(name));
+            if (loc != T().location_by_name.end()) fresh.push_back(loc->second->id);
+            auto rewards = T().rewards_by_event.find(name);
+            if (rewards != T().rewards_by_event.end()) fresh.insert(fresh.end(), rewards->second.begin(), rewards->second.end());
+        }
+        size_t before = sent.size();
+        check_locations(fresh);
+        size_t again = 0;
+        for (int64_t id : sent) {
+            if (server.count(id)) continue;
+            auto it = T().location_by_id.find(id);
+            if (it == T().location_by_id.end() || !in_slot(*it->second)) continue;
+            if (std::find(outgoing.begin(), outgoing.end(), id) == outgoing.end()) { outgoing.push_back(id); ++again; }
+        }
+        if (sent.size() != before || again)
+            log("Checks the server is missing: " + std::to_string(sent.size() - before) + " new, " + std::to_string(again) + " sent again");
+    }
+
     void handle_entering(Section s, Section coming_from) {
         (void)coming_from;
+        repair_save_the_dwarves();
+        finish_we_need_power();
+        resend_missing_checks();
         if (s == sec("CIVILIZATION_ROOM")) {
             on_haunted_mansion_irregular_entry();
             if (slot_bool("entrance_randomization")) clear(E::THE_CIVILIZATION_MACHINE);
@@ -1663,6 +1904,7 @@ struct Game {
         if (tick % 3 == 0) update_events();
         if (tick % 8 == 0) update_inventory();
         if (tick % 5 == 0) update_locations();
+        if (tick % 5 == 0) update_butterflies();
         if (tick % 5 == 0) update_messages();
         if (tick % 8 == 0) update_deathlink();
         if (tick % 10 == 0) update_status();
@@ -1685,9 +1927,11 @@ int major_of(const std::string& v) { return std::atoi(v.c_str()); }
 std::vector<std::string> slot_data_keys() {
     return {
         "bell_warp", "keep_blackjack", "emulator", "optional_randomized",
-        "bonus_chests_randomized", "cleared_event_rewards", "chick_amount",
+        "bonus_chests_randomized", "cleared_event_rewards", "chick_amount", "chicks_required", "leaf_butterflies_randomized", "leaf_butterflies_required", "leaf_butterfly_spawn_chance", "bunk_flowers_required",
         "deathlink", "god_mode", "entrance_randomization", "fast_motocross_retry",
         "world_version", "entrance_pairings",
+        "open_world", "open_world_cleared_events", "open_world_started_events", "open_world_pants",
+        "start_with_baron", "warp_indoors", "archipelago_sprites", "item_sprites",
     };
 }
 
@@ -1802,7 +2046,61 @@ void on_vblank() {
         }
     }
 
+    // Warp rules from the YAML (the Warp Anywhere mod does the indoor part
+    // when it is on); only the item menu needs them. Starting with Baron,
+    // he flies from the start instead of after A Drink for Grownups and
+    // Road to Baccus Lake.
+    if (rd8(A::GAME_STATE_3) == 0x03) {
+        unsigned flags = (slot_bool("warp_indoors") ? 1u : 0u) | (slot_bool("start_with_baron") ? 2u : 0u);
+        if (flags) tomba_warp_rules_apply(flags);
+    }
+
     if (++g_frames % 6 == 0) game.on_tick();
+
+    // Bunk Flowers the Phoenix needs (YAML bunk_flowers_required, 0-5): the
+    // game's checks are in area code, so look again twice a second.
+    if (g_frames % 30 == 0 && psx_mod_game_started()) {
+        int64_t flowers = slot_value("bunk_flowers_required").as_int(5);
+        if (flowers >= 0 && flowers < 5) tomba_bunk_flowers_apply((unsigned)flowers);
+        int64_t chicks = slot_value("chicks_required").as_int(4);
+        if (chicks >= 0 && chicks < 4) tomba_chicks_apply((unsigned)chicks);
+    }
+
+    // Archipelago sprites: once a session, when the slot data has them
+    static uint64_t sprites_session = ~0ull;
+    static bool sprites_done = false;
+    if (g_frames % 60 == 0) {
+        if (sprites_session != g_session) {
+            sprites_session = g_session;
+            sprites_done = false;
+            tomba_ap_sprites_set(nullptr, nullptr, nullptr, nullptr, 0);
+        }
+        bool have_sprites;
+        {
+            std::lock_guard<std::mutex> lock{ g_mutex };
+            have_sprites = g_slot_data.count("item_sprites") != 0;
+        }
+        if (!sprites_done && slot_bool("world_version") && (have_sprites || !slot_bool("archipelago_sprites"))) {
+            sprites_done = true;
+            std::vector<uint32_t> addresses;
+            std::vector<uint8_t> masks, vanilla;
+            std::vector<uint16_t> shows;
+            if (slot_bool("archipelago_sprites")) {
+                for (const tombaap::json::Value& row : slot_value("item_sprites").items) {
+                    if (row.items.size() < 3) continue;
+                    auto it = T().location_by_id.find(row.items[0].as_int(-1));
+                    if (it == T().location_by_id.end() || !it->second->at_address) continue;
+                    addresses.push_back(it->second->at_address);
+                    masks.push_back(it->second->at_mask);
+                    shows.push_back((uint16_t)row.items[1].as_int(0x100));
+                    vanilla.push_back((uint8_t)row.items[2].as_int(0));
+                }
+            }
+            tomba_ap_sprites_set(addresses.data(), masks.data(), shows.data(), vanilla.data(),
+                                 (unsigned)addresses.size());
+            log("Archipelago sprites: " + std::to_string(addresses.size()) + " pickups");
+        }
+    }
 
     if (!game.outgoing.empty()) {
         tombaap::send_locations(game.outgoing);
@@ -1818,4 +2116,105 @@ std::string summary() {
                   g_items.size(), g_server_checked.size());
     return buf;
 }
+}
+
+/* For the Event Helper (C): the entrance randomizer's door pairings of the
+ * connected slot, 5 bytes a door: from area, from section, entrance id, to
+ * area, to section. Returns how many were written (0 when not connected or
+ * the doors are not randomized). Any thread. */
+extern "C" int tomba_ap_door_pairings(uint8_t* out, int cap) {
+    tombaap::json::Value given = tomba_ap_game::slot_value("entrance_pairings");
+    int n = 0;
+    for (const auto& m : given.members) {
+        unsigned area = 0, section = 0;
+        if (std::sscanf(m.first.c_str(), "0x%x-0x%x", &area, &section) != 2) continue;
+        for (const auto& e : m.second.members) {
+            if (n >= cap || e.second.items.size() < 3) continue;
+            uint8_t* o = out + n * 5;
+            o[0] = (uint8_t)area;
+            o[1] = (uint8_t)section;
+            o[2] = (uint8_t)std::atoi(e.first.c_str());
+            o[3] = (uint8_t)e.second.items[0].as_int();
+            o[4] = (uint8_t)e.second.items[1].as_int();
+            ++n;
+        }
+    }
+    return n;
+}
+
+/* For the Event Helper: Bunk Flowers the slot's Phoenix needs (5 when not
+ * connected or not set), see tomba_bunk_flowers.c. Any thread. */
+extern "C" int tomba_ap_bunk_flowers_required(void) {
+    int64_t n = tomba_ap_game::slot_value("bunk_flowers_required").as_int(5);
+    return n >= 0 && n <= 5 ? (int)n : 5;
+}
+
+/* For the Event Helper: Chicks the slot's 100 Year Old Man needs (4 when
+ * not connected or not set), see tomba_chicks.c. Any thread. */
+extern "C" int tomba_ap_chicks_required(void) {
+    int64_t n = tomba_ap_game::slot_value("chicks_required").as_int(4);
+    return n >= 0 && n <= 4 ? (int)n : 4;
+}
+
+/* For the Event Helper (C): the event ids the client set when the new game
+ * started (open world's gates, the entrance randomizer's forced events), so
+ * a flag set there is not taken as Tomba having been where the event is.
+ * Returns how many were written (0 when not connected). Any thread. */
+extern "C" int tomba_ap_forced_events(uint8_t* out, int cap) {
+    using namespace tomba_ap_game;
+    int n = 0;
+    auto add = [&](int64_t id) {
+        if (id >= 0 && id <= 0xFF && n < cap) out[n++] = (uint8_t)id;
+    };
+    if (slot_bool("open_world")) {
+        for (const char* key : { "open_world_cleared_events", "open_world_started_events" })
+            for (const tombaap::json::Value& v : slot_value(key).items) add(v.as_int(-1));
+    }
+    if (slot_bool("entrance_randomization"))
+        for (int id : { 0x02, 0x31, 0x32 }) add(id);   // Clear the Fog, A Drink for Grownups, Road to Baccus Lake
+    return n;
+}
+
+
+/* For the Check Tracker: the slot's locations the server has checked, as bits
+ * by location id (bit id&7 of bits[id>>3]). Returns -1 with no slot connected
+ * (the tracker then goes by the game's own collected flags), else how many
+ * ids were set. Any thread. */
+extern "C" int tomba_ap_checked_locations(uint8_t* bits, int nbits) {
+    using namespace tomba_ap_game;
+    if (slot_value("world_version").string.empty()) return -1;
+    std::memset(bits, 0, (size_t)(nbits + 7) / 8);
+    int n = 0;
+    std::lock_guard<std::mutex> lock{ g_mutex };
+    for (int64_t id : g_server_checked)
+        if (id >= 0 && id < nbits) {
+            bits[id >> 3] |= (uint8_t)(1u << (id & 7));
+            ++n;
+        }
+    return n;
+}
+
+/* For the Check Tracker: 1 when the slot's bonus chests are locations, 0 when
+ * not, -1 with no slot connected. Any thread. */
+extern "C" int tomba_ap_bonus_chests_randomized(void) {
+    using namespace tomba_ap_game;
+    if (slot_value("world_version").string.empty()) return -1;
+    return slot_bool("bonus_chests_randomized") ? 1 : 0;
+}
+
+/* For the Check Tracker: whether the slot's Leaf Butterflies are checks (1
+ * when not connected or not set), and how many the hand-in needs (29). */
+extern "C" int tomba_ap_butterflies_randomized(void) {
+    return tomba_ap_game::slot_value("leaf_butterflies_randomized").as_int(1) != 0;
+}
+extern "C" int tomba_ap_butterflies_required(void) {
+    int64_t n = tomba_ap_game::slot_value("leaf_butterflies_required").as_int(29);
+    return n >= 0 && n <= 29 ? (int)n : 29;
+}
+
+/* For tomba_butterflies.c: the slot's Leaf Butterfly spawn chance (0 vanilla,
+ * 1 one in 4, 2 one in 2, 3 always; 0 when not connected). Any thread. */
+extern "C" int tomba_ap_butterfly_spawn_chance(void) {
+    int64_t n = tomba_ap_game::slot_value("leaf_butterfly_spawn_chance").as_int(0);
+    return n >= 0 && n <= 3 ? (int)n : 0;
 }

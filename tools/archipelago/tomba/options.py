@@ -1,19 +1,23 @@
 from dataclasses import dataclass
 
-from Options import PerGameCommonOptions, Toggle, DefaultOnToggle, Choice, Range
+from Options import PerGameCommonOptions, ProgressionBalancing, Toggle, DefaultOnToggle, Choice, Range, OptionSet
 
 
-class Emulator(Choice):
+class TombaProgressionBalancing(ProgressionBalancing):
     """
-    Choose the emulator you want to use
+    ==== Tomba! Recompiled: it is advised to open Mods and Enable ====
+    - Check Tracker
+    - Fast Tomba
+    - Hold X to Skip Text
+    - Low Input Latency
+    - Warp Anywhere
+    - Seamless Loading
+    ===================================================================
+
+    A system that can move progression earlier, to try and prevent the player from getting stuck and bored early.
+
+    A lower setting means more getting stuck. A higher setting means less getting stuck.
     """
-
-    display_name = "Emulator"
-
-    option_bizhawk = 0
-    option_retroarch = 1
-
-    default = 0
 
 
 class Deathlink(Toggle):
@@ -121,6 +125,79 @@ class ChickAmount(Range):
     display_name = "Chick amount"
 
 
+class ChicksRequired(Range):
+    """
+    How many Chicks the 100 Year Old Man needs (Inside the Kokka Eggs).
+    0 = none at all. The Chicks are still in the item pool.
+    Needs the Tomba Recomp client (it changes the count the game checks).
+    """
+
+    display_name = "Chicks Required"
+
+    range_start = 0
+    range_end = 4
+    default = 4
+
+
+class LeafButterfliesRandomized(DefaultOnToggle):
+    """
+    Whether catching each of the 29 Leaf Butterflies (Forest of 100 Flowers and
+    Masakari Jungle) is a check.
+    If this is off: catching them is not a check and gives nothing; the Leaf
+    Butterflies the Charity Square hand-in needs (Leaf Butterflies Required)
+    are in the item pool instead.
+    Needs the Tomba Recomp client.
+    """
+
+    display_name = "Leaf Butterflies randomized"
+
+
+class LeafButterfliesRequired(Range):
+    """
+    How many Leaf Butterflies the caged-butterfly hand-in at Charity Square
+    needs (Leaf Butterflies), 0 to 29. 0: the hand-in needs none.
+    Needs the Tomba Recomp client (in Charity Square it makes up the rest).
+    """
+
+    display_name = "Leaf Butterflies Required"
+
+    range_start = 0
+    range_end = 29
+    default = 29
+
+
+class LeafButterflySpawnChance(Choice):
+    """
+    How often a Leaf Butterfly appears where one can (Forest of 100 Flowers:
+    1 in 16 in the normal game; Masakari Jungle: 1 in 4).
+    vanilla: as in the normal game. quarter: 1 in 4. half: 1 in 2. always: every time.
+    Needs the Tomba Recomp client.
+    """
+
+    display_name = "Leaf Butterfly Spawn Chance"
+
+    option_vanilla = 0
+    option_quarter = 1
+    option_half = 2
+    option_always = 3
+
+    default = 0
+
+
+class BunkFlowersRequired(Range):
+    """
+    How many Bunk Flowers the Phoenix needs (The Master of the Skies, The Phoenix's
+    Favorite). 0 = none at all. Five Bunk Flowers are still in the item pool.
+    Needs the Tomba Recomp client (it changes the count the game checks).
+    """
+
+    display_name = "Bunk Flowers Required"
+
+    range_start = 0
+    range_end = 5
+    default = 5
+
+
 class ChickRandomized(DefaultOnToggle):
     """
     Toggle wether or not the Chick should be randomized.
@@ -139,9 +216,107 @@ class FuriousTornadoRandomized(DefaultOnToggle):
     display_name = "Furious Tornado randomized ?"
 
 
+class OpenWorld(Choice):
+    """
+    Open the world up: story-order gates are opened so that only items and
+    abilities gate progress.
+    off: the normal game.
+    open: every gate the game client knows how to open is open from the start
+    (see Open World Exceptions for the list), except the ones you keep.
+    Needs the Tomba Recomp client (it opens the gates in game).
+    """
+
+    display_name = "Open World"
+
+    option_off = 0
+    option_open = 1
+
+    default = 0
+
+
+class OpenWorldExceptions(OptionSet):
+    """
+    Open world gates to keep closed (they stay as in the normal game).
+    Only used when Open World is on.
+    "Swimming": start able to swim (I Can't Swim... cleared at the start).
+    Diving still needs the Mermaid's Necklace.
+    "Dashing Pants": start with the Dashing Pants, worn.
+    "Key to Ol' Pond": start with the Key to Ol' Pond (the door on the right of Ol' Pond).
+    "Miner's Hat": start with the Miner's Hat (lights the dark areas).
+    "Fog": the wind wall between the Village and the Forest of All Beginnings
+    is gone (Clear the Fog cleared at the start).
+    "Haunted Mansion": the Haunted Mansion's doors are open and Baron can fly
+    (A Drink for Grownups and Road to Baccus Lake cleared at the start).
+    "Lava Caves Fire": the fire in the Lava Caves is gone (Lava Caves and The Fire
+    Pig Bag cleared at the start; the Green pig is not there to catch).
+    "Elevator": the Watch Tower's elevator to the Underground Maze has power (The
+    Civilization Machine cleared at the start); the door you bomb still needs a Bomb.
+    "Boarded Doors": the boarded doors of the Forest of 100 Flowers to Wobbly
+    Wharf and the Watch Tower are open, and the post in front of the spade door
+    is gone (Save the Dwarves started at the start).
+    "Dwarf Guards": the dwarves blocking Wobbly Wharf's stairs and the Watch
+    Tower's doors step aside (To Phoenix Mountain started at the start).
+    "Y-Crossing Doors": Y-Crossing's doors to the Lumberjack Factory and the
+    Iron Castle are open (We Need Power started at the start); the door you
+    bomb still needs a Bomb.
+    A cleared event's check is not in the pool; a started event's check stays.
+    """
+
+    display_name = "Open World Exceptions"
+
+    valid_keys = {"Swimming", "Dashing Pants", "Fog", "Haunted Mansion", "Lava Caves Fire", "Elevator", "Key to Ol' Pond", "Miner's Hat", "Boarded Doors", "Dwarf Guards", "Y-Crossing Doors"}
+
+    default = frozenset()
+
+
+class StartWithBaron(Toggle):
+    """
+    Recommended. Lets you warp at any time.
+    Start the game with Baron, so you can fly to any place you have been from the start.
+    With the Tomba Recomp client Baron flies right away (the game normally waits until
+    A Drink for Grownups and Road to Baccus Lake are cleared).
+    The three checks for showing items to the man after saving Baron
+    (Delicious Knowledge Fruit, Seaweed for Your Health, Baron's Strength) stay checks,
+    and the Baron location gives a random item instead of Baron.
+    Charity Wings are then useless: none are put in the item pool, junk items take their place.
+    """
+
+    display_name = "Start with Baron (Recommended)"
+
+
+class StartWithParasol(Toggle):
+    """
+    Start the game with the Funky Parasol. It is needed (in logic) for the Lava Caves'
+    chests and Bunk Flowers and the floating chests, which are hard without it.
+    Its own location (Give back the Pants) then gives a random item instead.
+    """
+
+    display_name = "Start with Parasol"
+
+
+class WarpIndoors(Toggle):
+    """
+    Charity Wings and Baron can be used inside buildings too (the Haunted Mansion's rooms,
+    the Underground Prison). Still not in the pig (boss) rooms.
+    Needs the Tomba Recomp client (the same as its Warp Anywhere mod).
+    """
+
+    display_name = "Warp inside buildings"
+
+
+class ArchipelagoSprites(DefaultOnToggle):
+    """
+    Item pickups and chest contents in the world show what they really hold: a Tomba item's
+    own icon, or the Archipelago logo for an item from another game.
+    Needs the Tomba Recomp client (other clients ignore it).
+    """
+
+    display_name = "Archipelago sprites"
+
+
 @dataclass
 class TombaOptions(PerGameCommonOptions):
-    emulator: Emulator
+    progression_balancing: TombaProgressionBalancing
     bell_warp: BellWarp
     keep_blackjack: KeepBlackjack
     chick_randomized: ChickRandomized
@@ -150,8 +325,19 @@ class TombaOptions(PerGameCommonOptions):
     bonus_chests_randomized: BonusChestsRandomized
     cleared_event_rewards: ClearedLocation
     chick_amount: ChickAmount
+    chicks_required: ChicksRequired
+    leaf_butterflies_randomized: LeafButterfliesRandomized
+    leaf_butterflies_required: LeafButterfliesRequired
+    leaf_butterfly_spawn_chance: LeafButterflySpawnChance
+    bunk_flowers_required: BunkFlowersRequired
     status_alteration: StatusAlteration
     deathlink: Deathlink
     god_mode: GodMode
     entrance_randomization: EntranceRandomization
     fast_motocross_retry: FastMotocrossRetry
+    start_with_baron: StartWithBaron
+    start_with_parasol: StartWithParasol
+    warp_indoors: WarpIndoors
+    archipelago_sprites: ArchipelagoSprites
+    open_world: OpenWorld
+    open_world_exceptions: OpenWorldExceptions

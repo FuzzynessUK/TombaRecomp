@@ -1,0 +1,34 @@
+format_version = 5
+id = "tomba.debug.test-kit"
+version = "1.0.0"
+name = "Test Kit"
+author = "FuzzynessUK"
+description = "Debug helpers for setting up saves quickly: every item, every warp spot."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94236"
+disc_sha256 = "25ada3dd51e70eb9f9218cd83fb02d73139750229fb44b012d62d183ab32eb13"
+
+[[feature]]
+id = "all-items"
+name = "All Items"
+description = "Every item is in the item menu, and stackable items are kept at 9 or more. Items you use or give away come back. Saving keeps them. For testing; it is not meant for an Archipelago game."
+group = "Debug"
+default_enabled = false
+
+[[feature]]
+id = "all-warps"
+name = "All Warp Spots"
+description = "Every place Charity Wings and Baron can fly to is unlocked, as if Tomba had been everywhere. Saving keeps them."
+group = "Debug"
+default_enabled = false
+
+[[plugin]]
+feature = "all-items"
+id = "tomba.all-items"
+
+[[plugin]]
+feature = "all-warps"
+id = "tomba.all-warps"

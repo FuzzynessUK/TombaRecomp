@@ -1,0 +1,32 @@
+format_version = 5
+id = "tomba.enhancement.hold-skip-text"
+version = "1.0.0"
+name = "Hold X to Skip Text"
+author = "FuzzynessUK"
+description = "All text appears instantly, and holding Cross turns text pages as fast as the game allows."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94236"
+disc_sha256 = "25ada3dd51e70eb9f9218cd83fb02d73139750229fb44b012d62d183ab32eb13"
+
+[[feature]]
+id = "hold-skip-text"
+name = "Hold X to Skip Text"
+description = "Every text page appears in full at once. While Cross is held, each page turns on the next frame. Only the text box sees the repeated press: Tomba, menus and yes/no choices do not."
+group = "Gameplay"
+default_enabled = false
+
+[[option]]
+feature = "hold-skip-text"
+id = "instant-text"
+label = "Instant text"
+description = "Show every text page in full as soon as it opens, with no letter-by-letter typing, even without holding Cross. Turn off to keep the typing effect unless Cross is held."
+group = "Gameplay"
+type = "boolean"
+default = "true"
+
+[[plugin]]
+feature = "hold-skip-text"
+id = "tomba.hold-skip-text"

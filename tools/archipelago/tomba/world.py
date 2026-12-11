@@ -13,6 +13,8 @@ from .constants import Regions
 from .locations import LocationHandler
 from .items import ItemHandler, TombaItem
 from .regions import get_randomizable_doors
+from .events import EventHandler
+from .open_world import start_cleared_events, start_pants, start_started_events
 
 
 class TombaWorld(World):
@@ -120,23 +122,62 @@ class TombaWorld(World):
     def get_filler_item_name(self) -> str:
         return ItemHandler.get_random_filler_item_name(self)
 
+    def item_sprites(self) -> list[list[int]]:
+        sprites: list[list[int]] = []
+        for location in self.multiworld.get_locations(self.player):
+            data = LocationHandler.by_name.get(location.name)
+            if data is None or data.at is None or data.item is None or location.item is None:
+                continue
+            item = location.item
+            if item.game == self.game and item.name in ItemHandler.by_name:
+                sprite = ItemHandler.by_name[item.name].game_id
+            else:
+                sprite = 0x100
+            sprites.append([location.address, sprite, data.item.game_id])
+        return sprites
+
     def fill_slot_data(self) -> Mapping[str, Any]:
         slot_data = self.options.as_dict(
             "bell_warp",
             "keep_blackjack",
-            "emulator",
             "optional_randomized",
             "bonus_chests_randomized",
             "cleared_event_rewards",
             "chick_amount",
+            "chicks_required",
+            "leaf_butterflies_randomized",
+            "leaf_butterflies_required",
+            "leaf_butterfly_spawn_chance",
+            "bunk_flowers_required",
             "deathlink",
             "god_mode",
             "entrance_randomization",
             "fast_motocross_retry",
+            "start_with_baron",
+            "start_with_parasol",
+            "warp_indoors",
+            "archipelago_sprites",
+            "open_world",
         )
 
         slot_data["world_version"] = self.world_version.as_simple_string()
+        slot_data["emulator"] = 0  # BizHawk; the option is gone (the recomp needs none)
 
         slot_data["entrance_pairings"] = self.entrance_pairings
+
+        # Open world: event ids the client clears when a new game starts
+        slot_data["open_world_cleared_events"] = [
+            EventHandler.by_name[name].id for name in start_cleared_events(self)
+        ]
+        # Open world: event ids the client starts when a new game starts
+        slot_data["open_world_started_events"] = [
+            EventHandler.by_name[name].id for name in start_started_events(self)
+        ]
+        # Open world: pants byte to equip at the start (0 = leave them)
+        slot_data["open_world_pants"] = start_pants(self)
+        # Archipelago sprites: [location id, sprite, vanilla item game id] for pickups and
+        # chests (located by their "at" flag); sprite is a Tomba item's game id or 0x100 for
+        # another game's item (the Archipelago logo)
+        slot_data["item_sprites"] = self.item_sprites() if self.options.archipelago_sprites else []
 
         return slot_data

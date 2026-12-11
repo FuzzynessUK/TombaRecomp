@@ -1,0 +1,89 @@
+format_version = 5
+id = "tomba.enhancement.fast-tomba"
+version = "1.0.0"
+name = "Fast Tomba"
+author = "FuzzynessUK"
+description = "Shorter events: less waiting while Tomba is frozen during event scenes."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94236"
+disc_sha256 = "25ada3dd51e70eb9f9218cd83fb02d73139750229fb44b012d62d183ab32eb13"
+
+[[feature]]
+id = "fast-tomba"
+name = "Fast Tomba"
+description = "Cuts the waiting out of event scenes, such as the freeze after an event title appears. Pair with Hold X to Skip Text."
+group = "Gameplay"
+default_enabled = false
+
+[[option]]
+feature = "fast-tomba"
+id = "skip-event-pauses"
+label = "Skip event pauses"
+description = "End the timed pauses in event scenes at once. The scene carries on straight away with its next line of text, or hands control back to Tomba."
+group = "Gameplay"
+type = "boolean"
+default = "true"
+
+[[option]]
+feature = "fast-tomba"
+id = "skip-scenes"
+label = "Skip scenes"
+description = "Cut slow scripted moments out of events, such as the 100 Year Old Wise Man leaping off his roof. The event still counts."
+group = "Gameplay"
+type = "boolean"
+default = "true"
+
+[[option]]
+feature = "fast-tomba"
+id = "skip-logos"
+label = "Skip startup logos"
+description = "Go straight to the title screen: no Sony Computer Entertainment or Whoopee Camp screens."
+group = "Gameplay"
+type = "boolean"
+default = "true"
+
+[[option]]
+feature = "fast-tomba"
+id = "fast-cutscenes"
+label = "Fast cutscenes"
+description = "Shorten the pauses in event scenes and NPC talks: the scene script waits less between steps (an NPC leaping down, walking in, the pause after a line). The game keeps running at normal speed, so music and sound play on."
+group = "Gameplay"
+type = "boolean"
+default = "false"
+
+[[option]]
+feature = "fast-tomba"
+id = "cutscene-speed"
+label = "Cutscene pauses"
+description = "How much shorter the pauses get: 4 = a quarter as long, 8 = an eighth, Max = skipped (a scene may then cut ahead of its animations)."
+group = "Gameplay"
+type = "choice"
+default = "4"
+
+[[option.choice]]
+value = "max"
+label = "Max"
+
+[[option.choice]]
+value = "8"
+label = "8x"
+
+[[option.choice]]
+value = "4"
+label = "4x"
+
+[[option]]
+feature = "fast-tomba"
+id = "skip-fmvs"
+label = "Skip FMVs"
+description = "Skip every full-motion video (story movies, ending and credits) through the game's own movie-completion logic, so Fast Tomba covers all cutscenes on its own."
+group = "Gameplay"
+type = "boolean"
+default = "true"
+
+[[plugin]]
+feature = "fast-tomba"
+id = "tomba.fast-tomba"

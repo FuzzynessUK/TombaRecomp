@@ -1,0 +1,23 @@
+format_version = 5
+id = "tomba.enhancement.event-helper"
+version = "1.0.0"
+name = "Check Tracker"
+author = "FuzzynessUK"
+description = "A window over the game listing every event, chest and item by area, coloured by progress. F2 shows or hides it, F4 opens its settings."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94236"
+disc_sha256 = "25ada3dd51e70eb9f9218cd83fb02d73139750229fb44b012d62d183ab32eb13"
+
+[[feature]]
+id = "event-helper"
+name = "Check Tracker"
+description = "Press F2 in game for a list of every event, chest and item (pickups, 1Ups, rewards), grouped by area, with tick boxes for each kind: dark grey not found or not reachable yet, white needing something first, yellow can be done now, green done. Click one to see where it is and what it needs. Press F4 to change its look; drag it by the title, resize it from the corner, scroll with the mouse wheel. Works in the normal game and with Archipelago."
+group = "Gameplay"
+default_enabled = true
+
+[[plugin]]
+feature = "event-helper"
+id = "tomba.event-helper"

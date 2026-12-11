@@ -133,10 +133,12 @@ set_target_properties(APCpp PROPERTIES
     IMPORTED_IMPLIB "${TOMBA_APCPP_IMPLIB}")
 add_dependencies(APCpp tomba_apcpp)
 target_link_libraries(psx-runtime PRIVATE APCpp)
-# The Archipelago panel draws with the launcher's own Dear ImGui.
+# The Archipelago panel draws with the launcher's own Dear ImGui; the Event
+# Helper draws in game with its OpenGL backend.
 target_include_directories(psx-runtime PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src"
-    "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui")
+    "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui"
+    "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui/backends")
 add_custom_command(TARGET psx-runtime POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         $<TARGET_FILE:APCpp> $<TARGET_FILE_DIR:psx-runtime>)
@@ -151,7 +153,8 @@ if(TARGET psx-runtime-pgxp)
     target_link_libraries(psx-runtime-pgxp PRIVATE APCpp)
     target_include_directories(psx-runtime-pgxp PRIVATE
         "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src"
-        "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui")
+        "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui"
+        "${CMAKE_CURRENT_SOURCE_DIR}/recomp-ui/src/third_party/imgui/backends")
 endif()
 
 set(_tomba_geometry_targets psx-runtime)

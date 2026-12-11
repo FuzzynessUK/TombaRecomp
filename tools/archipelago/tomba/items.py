@@ -9,6 +9,7 @@ from BaseClasses import Item, ItemClassification as IC
 
 from . import constants
 from .constants import Items
+from .open_world import start_items
 
 if TYPE_CHECKING:
     from .world import TombaWorld
@@ -97,13 +98,13 @@ class ItemHandler:
         ItemData(0x0B, IC.progression, Items.TELESCOPE),
         ItemData(0x0C, IC.progression, Items.TEAR_JAR),
         ItemData(0x0D, IC.progression, Items.FLOWER_TEARS),
-        ItemData(0x0E, IC.filler, Items.BARON, behavior=ItemBehavior.LOCKED),
+        ItemData(0x0E, IC.progression, Items.BARON, behavior=ItemBehavior.LOCKED),  # final friend (Seven Friends)
         ItemData(0x0F, IC.progression, Items.BAKED_YAM),
         ItemData(0x10, IC.progression, Items.LEAF_BUTTERFLY, True, 29),
         ItemData(0x11, IC.progression, Items.TORCH),
         ItemData(0x12, IC.progression, Items.BUCKET_OF_WATER),
         ItemData(0x13, IC.progression, Items.DIRTY_MIRROR),
-        ItemData(0x14, IC.filler, Items.FUNKY_PARASOL),
+        ItemData(0x14, IC.progression, Items.FUNKY_PARASOL),  # floating Lava Caves chests
         ItemData(0x15, IC.filler, Items.WOOD_BOOMERANG),
         ItemData(0x16, IC.filler, Items.STONE_BOOMERANG),
         ItemData(0x17, IC.filler, Items.IRON_BOOMERANG),
@@ -289,6 +290,10 @@ class ItemHandler:
             choices[Items.LAUGH] = 5
             choices[Items.CRY] = 5
 
+        # Baron does what Charity Wings do, so they are no use
+        if world.options.start_with_baron:
+            del choices[Items.CHARITY_WINGS]
+
         return ItemHandler._get_random_filler_item(choices, world.random)
 
     @staticmethod
@@ -349,11 +354,26 @@ class ItemHandler:
         if not world.options.optional_randomized:
             disabled_items += [Items.PIPE, Items.BROKEN_VASE]
 
+
+        # Started with Baron: Charity Wings become junk items
+        if world.options.start_with_baron:
+            disabled_items += [Items.CHARITY_WINGS]
+
+        # Open world: starting items are not in the pool
+        disabled_items += start_items(world)
+
+        if world.options.start_with_parasol:
+            disabled_items += [Items.FUNKY_PARASOL]
+
         for item in ItemHandler.item_table:
             if item.behavior is ItemBehavior.RANDOMIZED and item.name not in disabled_items:
                 amount = item.amount
                 if item.name == Items.CHICK:
                     amount = world.options.chick_amount.value
+                # Leaf Butterflies not caught as checks: just the ones the
+                # hand-in needs are in the pool
+                if item.name == Items.LEAF_BUTTERFLY and not world.options.leaf_butterflies_randomized:
+                    amount = world.options.leaf_butterflies_required.value
 
                 for _ in range(amount):
                     itempool.append(world.create_item(item.name))
@@ -372,6 +392,15 @@ class ItemHandler:
         if world.options.keep_blackjack:
             blackjack = world.create_item(Items.BLACKJACK)
             world.push_precollected(blackjack)
+
+        for name in start_items(world):
+            world.push_precollected(world.create_item(name))
+
+        if world.options.start_with_baron:
+            world.push_precollected(world.create_item(Items.BARON))
+
+        if world.options.start_with_parasol:
+            world.push_precollected(world.create_item(Items.FUNKY_PARASOL))
 
 
 class TombaItem(Item):
