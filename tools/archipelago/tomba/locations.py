@@ -14,7 +14,7 @@ from .items import ItemHandler, ItemData, TombaItem, PANTS
 from .sections import Section, Sections
 from .helpers import HasStarted, HasCleared, Started, Cleared, Rules
 from .events import EventHandler
-from .open_world import start_cleared_events, start_open_events
+from .open_world import furious_tornado_removed, start_cleared_events, start_open_events
 from .bitutils import Bitmask, Trigger
 
 if TYPE_CHECKING:
@@ -2155,7 +2155,9 @@ def create_regular_locations(world: TombaWorld) -> None:
         region = world.get_region(name)
         region.add_locations({location.name: location.id for location in locations}, TombaLocation)
 
-    if not world.options.furious_tornado_randomized or world.options.entrance_randomization:
+    if (
+        not world.options.furious_tornado_randomized or world.options.entrance_randomization
+    ) and not furious_tornado_removed(world):
         # Force furious tornado to be on Mailbox
         MAILBOX = world.get_location(get_name(Locations.MAILBOX, Sections.VILLAGE_OF_ALL_BEGINNING.name))
         MAILBOX.place_locked_item(ItemHandler.create_item(world, Items.FURIOUS_TORNADO))

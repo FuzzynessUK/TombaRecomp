@@ -9,7 +9,7 @@ from BaseClasses import Item, ItemClassification as IC
 
 from . import constants
 from .constants import Items
-from .open_world import start_items
+from .open_world import furious_tornado_removed, start_items
 
 if TYPE_CHECKING:
     from .world import TombaWorld
@@ -340,8 +340,13 @@ class ItemHandler:
                 Items.MILLION_YEAR_OLD_BELL,
             ]
 
-        # Dont put Furious Tornado in item pool if ER is enabled or tornado randomization is disabled
-        if not world.options.furious_tornado_randomized or world.options.entrance_randomization:
+        # Dont put Furious Tornado in item pool if ER is enabled or tornado randomization is disabled,
+        # or at all once open world has cleared the fog
+        if (
+            not world.options.furious_tornado_randomized
+            or world.options.entrance_randomization
+            or furious_tornado_removed(world)
+        ):
             disabled_items += [
                 Items.FURIOUS_TORNADO,
             ]

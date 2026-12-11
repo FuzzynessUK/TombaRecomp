@@ -11,6 +11,7 @@ from .constants import Regions, Items, Events
 from .helpers import Started, Cleared, Rules
 from .sections import Section, Sections
 from .events import EventHandler
+from .open_world import is_open_world
 
 if TYPE_CHECKING:
     from .world import TombaWorld
@@ -867,15 +868,20 @@ def connect_regions(world: TombaWorld) -> None:
 
     # Connect all randomizable doors
     for door in get_randomizable_doors(world.player):
+        rule, related_events = door.rule, door.related_events
+        # Open world: the rope in the 100 Year Old Man's hut can be taken
+        # without Inside the Kokka Eggs, so the Chimney needs no Chicks
+        if door.raw_name == "Chimney" and is_open_world(world):
+            rule, related_events = None, []
         connect(
             source_name=door.source.name,
             target_name=door.target.name,
             entrance_type=door.randomization_type,
-            rule=door.rule,
+            rule=rule,
             suffix="",
             name=door.name,
             back_name=door.back_name,
-            related_events=door.related_events,
+            related_events=related_events,
             related_regions=door.related_regions,
         )
 

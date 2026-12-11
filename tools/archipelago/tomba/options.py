@@ -224,6 +224,9 @@ class OpenWorld(Choice):
     open: every gate the game client knows how to open is open from the start
     (see Open World Exceptions for the list), except the ones you keep.
     Needs the Tomba Recomp client (it opens the gates in game).
+    With open on, the Chicks are only needed for the 100 Year Old Man's reward
+    (the rope up the chimney can be taken without them), and the Furious Tornado
+    is not in the game when the fog is open (the Mailbox gives a random item).
     """
 
     display_name = "Open World"

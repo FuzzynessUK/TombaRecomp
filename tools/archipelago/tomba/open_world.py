@@ -104,6 +104,12 @@ def start_open_events(world: TombaWorld) -> set[str]:
     return set(start_cleared_events(world)) | set(start_started_events(world))
 
 
+def furious_tornado_removed(world: TombaWorld) -> bool:
+    """The Furious Tornado only clears the fog: with the Fog gate open it is
+    out of the game (not in the pool, the Mailbox gives a random item)."""
+    return Events.CLEAR_THE_FOG in start_cleared_events(world)
+
+
 def start_items(world: TombaWorld) -> list[str]:
     return _open_gates(world, START_ITEM_GATES)
 
