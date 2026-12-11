@@ -10,7 +10,7 @@ from .helpers import Cleared, Started, HasCleared, HasStarted
 from .locations import LocationHandler, ItemLocData, filter_locations_from_options
 from .items import ItemHandler
 from .events import EventHandler
-from .open_world import start_cleared_events, start_open_events
+from .open_world import chicks_required, start_cleared_events, start_open_events
 
 if TYPE_CHECKING:
     from .world import TombaWorld
@@ -102,7 +102,7 @@ def set_rule(world: TombaWorld, location_name: str, rule: Rule[Any]):
             amount = 4
 
         # Chicks the old man needs (the client changes the game's check to match)
-        amount = min(amount, world.options.chicks_required.value)
+        amount = min(amount, chicks_required(world))
         rule = Has(Items.CHICK, amount) if amount > 0 else True_()
 
     # Leaf Butterflies the Charity Square hand-in needs (the client makes up

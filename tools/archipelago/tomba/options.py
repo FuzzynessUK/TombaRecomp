@@ -128,7 +128,8 @@ class ChickAmount(Range):
 class ChicksRequired(Range):
     """
     How many Chicks the 100 Year Old Man needs (Inside the Kokka Eggs).
-    0 = none at all. The Chicks are still in the item pool.
+    0 = none at all. The Chicks are still in the item pool, as junk items.
+    With Open World on this is always 0.
     Needs the Tomba Recomp client (it changes the count the game checks).
     """
 
@@ -224,9 +225,9 @@ class OpenWorld(Choice):
     open: every gate the game client knows how to open is open from the start
     (see Open World Exceptions for the list), except the ones you keep.
     Needs the Tomba Recomp client (it opens the gates in game).
-    With open on, the Chicks are only needed for the 100 Year Old Man's reward
-    (the rope up the chimney can be taken without them), and the Furious Tornado
-    is not in the game when the fog is open (the Mailbox gives a random item).
+    With open on, the 100 Year Old Man needs no Chicks (Chicks Required is 0, the
+    Chicks are junk items), and the Furious Tornado is not in the game when the
+    fog is open (the Mailbox gives a random item).
     """
 
     display_name = "Open World"

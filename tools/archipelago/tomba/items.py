@@ -9,7 +9,7 @@ from BaseClasses import Item, ItemClassification as IC
 
 from . import constants
 from .constants import Items
-from .open_world import furious_tornado_removed, start_items
+from .open_world import chicks_required, furious_tornado_removed, start_items
 
 if TYPE_CHECKING:
     from .world import TombaWorld
@@ -316,8 +316,12 @@ class ItemHandler:
     @staticmethod
     def create_item(world: TombaWorld, name: str) -> TombaItem:
         item = ItemHandler.by_name[name]
+        classification = item.classification
+        # Chicks nobody needs (open world, or Chicks Required 0) are junk
+        if name == Items.CHICK and chicks_required(world) == 0:
+            classification = IC.filler
 
-        return TombaItem(name, item.classification, item.id, world.player)
+        return TombaItem(name, classification, item.id, world.player)
 
     @staticmethod
     def create_all_items(world: TombaWorld) -> None:

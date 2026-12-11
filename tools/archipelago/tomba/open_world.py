@@ -104,6 +104,15 @@ def start_open_events(world: TombaWorld) -> set[str]:
     return set(start_cleared_events(world)) | set(start_started_events(world))
 
 
+def chicks_required(world: TombaWorld) -> int:
+    """Chicks the 100 Year Old Man needs. Open world: none. Otherwise in game he
+    throws Tomba out of his hut until he has them, which keeps the chimney (and
+    the rope) shut, so open world would still hang on the Chicks."""
+    if is_open_world(world):
+        return 0
+    return int(world.options.chicks_required.value)
+
+
 def furious_tornado_removed(world: TombaWorld) -> bool:
     """The Furious Tornado only clears the fog: with the Fog gate open it is
     out of the game (not in the pool, the Mailbox gives a random item)."""

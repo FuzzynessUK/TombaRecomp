@@ -303,7 +303,7 @@ typedef struct Setup {
     uint8_t area, index, id, mask;
     uint16_t show;
 } Setup;
-#define MAX_LOG 64
+#define MAX_LOG 256
 static Setup s_log[MAX_LOG];
 static volatile unsigned s_log_n;
 
@@ -346,16 +346,19 @@ static void on_bank(struct CPUState* cpu, uint32_t pc) {
 
 /* ---------------- debug commands ---------------- */
 
+/* "sprite_log [N]": setups from number N on (default: the oldest still kept),
+ * as many as fit; the header's setups= tells a caller where to stop paging */
 static int cmd_sprite_log(const char* args, char* out, int cap) {
-    (void)args;
     size_t out_size = (size_t)cap, used = 0;
     unsigned total = s_log_n, first = total > MAX_LOG ? total - MAX_LOG : 0;
+    unsigned from = 0;
+    if (args && sscanf(args, "%u", &from) == 1 && from > first) first = from;
     used += (size_t)snprintf(out + used, out_size - used, "sprites=%u setups=%u icons=%d enabled=%d\n",
                              s_n_sprites, total, s_icons_state, s_enabled);
     for (unsigned i = first; i < total && used + 100 < out_size; ++i) {
         const Setup* s = &s_log[i % MAX_LOG];
         used += (size_t)snprintf(out + used, out_size - used,
-                                 "e=%08X area=%u idx=%u id=%02X flag=%08X/%02X show=%X s1=%08X->%08X\n",
+                                 "n=%u e=%08X area=%u idx=%u id=%02X flag=%08X/%02X show=%X s1=%08X->%08X\n", i,
                                  s->entity, s->area, s->index, s->id, s->flag, s->mask, s->show,
                                  s->before, s->after);
     }

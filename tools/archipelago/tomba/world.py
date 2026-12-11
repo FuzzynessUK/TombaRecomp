@@ -14,7 +14,7 @@ from .locations import LocationHandler
 from .items import ItemHandler, TombaItem
 from .regions import get_randomizable_doors
 from .events import EventHandler
-from .open_world import start_cleared_events, start_pants, start_started_events
+from .open_world import chicks_required, start_cleared_events, start_pants, start_started_events
 
 
 class TombaWorld(World):
@@ -159,6 +159,9 @@ class TombaWorld(World):
             "archipelago_sprites",
             "open_world",
         )
+
+        # Open world needs no Chicks (the client lowers the old man's count to match)
+        slot_data["chicks_required"] = chicks_required(self)
 
         slot_data["world_version"] = self.world_version.as_simple_string()
         slot_data["emulator"] = 0  # BizHawk; the option is gone (the recomp needs none)

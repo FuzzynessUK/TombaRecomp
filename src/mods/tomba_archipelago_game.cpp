@@ -969,6 +969,18 @@ struct Game {
     void check(const std::string& location_name, const std::string& region_name) {
         if (const LocationRow* r = location(get_name(location_name, region_name))) check_row(*r);
     }
+    // "Drown a Second Time" is the jungle lesson stage (8009C3E0) reaching 1: the
+    // bridge breaks and Charles fishes Tomba out. Swimming learned first (open
+    // world) means Tomba just swims in the river, so the stage never moves and
+    // the check could never be had: it is sent when he reaches the river instead.
+    // Sent only, never flagged: its flag bit is the stage itself.
+    void drown_a_second_time_by_swimming() {
+        if (const LocationRow* r = location(get_name("Drown a Second Time", R::MASAKARI_JUNGLE)))
+            if (!sent.count(r->id)) {
+                log("Drown a Second Time: Tomba swims, so reaching the river counts");
+                check_locations({ r->id });
+            }
+    }
     bool is_checked(const std::string& location_name, const std::string& region_name) {
         const LocationRow* r = location(get_name(location_name, region_name));
         return r && sent.count(r->id);
@@ -1304,7 +1316,11 @@ struct Game {
         } else if (s == sec("MASAKARI_RIVER")) {
             if (get_event_state(E::I_CANT_SWIM) != CLEARED) {
                 if (const ItemRow* wings = item(I::CHARITY_WINGS)) give_item(wings);
+            } else {
+                drown_a_second_time_by_swimming();
             }
+        } else if (s == sec("MASAKARI_RIVER_PURIFIED")) {
+            if (get_event_state(E::I_CANT_SWIM) == CLEARED) drown_a_second_time_by_swimming();
         } else if (s == sec("FOREST_OF_100_FLOWERS_PART_1")) {
             if (!is_purified_forest_of_100_flowers()) return;
             check(L::HIDDEN_CHEST_FOREST_100_FLOWER_1, R::FOREST_OF_100_FLOWERS);
@@ -1932,6 +1948,9 @@ std::vector<std::string> slot_data_keys() {
         "world_version", "entrance_pairings",
         "open_world", "open_world_cleared_events", "open_world_started_events", "open_world_pants",
         "start_with_baron", "warp_indoors", "archipelago_sprites", "item_sprites",
+        // read by nothing here (the parasol comes as a starting item), but listed
+        // so APCpp does not warn about an unmapped key
+        "start_with_parasol",
     };
 }
 
@@ -2063,7 +2082,7 @@ void on_vblank() {
         int64_t flowers = slot_value("bunk_flowers_required").as_int(5);
         if (flowers >= 0 && flowers < 5) tomba_bunk_flowers_apply((unsigned)flowers);
         int64_t chicks = slot_value("chicks_required").as_int(4);
-        if (chicks >= 0 && chicks < 4) tomba_chicks_apply((unsigned)chicks);
+        if (chicks >= 0) tomba_chicks_apply(chicks < 4 ? (unsigned)chicks : 4u);   // hooked at the old man's check
     }
 
     // Archipelago sprites: once a session, when the slot data has them
