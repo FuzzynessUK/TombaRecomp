@@ -802,11 +802,18 @@ struct Game {
     }
 
     // Ability bits are in the word's low byte; a new game or an old save gets them alike
+    // and the purification bits (open_world_purified: 0x04 = the Lava Caves
+    // fire out; the Green pig stays to be caught, tomba_green_pig.c)
     void give_open_world_abilities() {
         int64_t bits = slot_value("open_world_abilities").as_int(0) & 0xFF;
         if (bits && (rd8(A_ABILITIES) & bits) != bits) {
             log("Open world: giving the start abilities");
             wr8(A_ABILITIES, (uint8_t)(rd8(A_ABILITIES) | bits));
+        }
+        int64_t pure = slot_value("open_world_purified").as_int(0) & 0xFF;
+        if (pure && (rd8(A::PURIFICATION_FLAGS) & pure) != pure) {
+            log("Open world: putting out the start fires");
+            wr8(A::PURIFICATION_FLAGS, (uint8_t)(rd8(A::PURIFICATION_FLAGS) | pure));
         }
     }
     static constexpr uint32_t A_ABILITIES = 0x09BCEC;
@@ -1999,7 +2006,7 @@ std::vector<std::string> slot_data_keys() {
         "bonus_chests_randomized", "cleared_event_rewards", "chick_amount", "chicks_required", "leaf_butterflies_randomized", "leaf_butterflies_required", "leaf_butterfly_spawn_chance", "bunk_flowers_required",
         "deathlink", "god_mode", "entrance_randomization", "fast_motocross_retry",
         "world_version", "entrance_pairings",
-        "open_world", "open_world_cleared_events", "open_world_started_events", "open_world_pants", "open_world_abilities",
+        "open_world", "open_world_cleared_events", "open_world_started_events", "open_world_pants", "open_world_abilities", "open_world_purified",
         "start_with_baron", "warp_indoors", "archipelago_sprites", "item_sprites",
         // read by nothing here (the parasol comes as a starting item), but listed
         // so APCpp does not warn about an unmapped key

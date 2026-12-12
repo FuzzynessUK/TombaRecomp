@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from BaseClasses import Region, CollectionRule, Entrance
 from entrance_rando import EntranceType
 
-from .constants import Regions, Items, Events
+from .constants import LAVA_CAVES_PURIFIED, Regions, Items, Events
 from .helpers import Started, Cleared, Rules
 from .sections import Section, Sections
 from .events import EventHandler
@@ -989,7 +989,9 @@ def connect_regions(world: TombaWorld) -> None:
     connect(
         Sections.LAVA_CAVES.name,
         Regions.LAVA_CAVES_PURIFIED,
-        rule=lambda state: state.can_reach_location(Cleared(Events.LAVA_CAVES), world.player),
+        # the fire out: the Green pig caught, or open world (Lava Caves Fire gate)
+        rule=lambda state: state.can_reach_location(Cleared(Events.LAVA_CAVES), world.player)
+        | state.has(LAVA_CAVES_PURIFIED, world.player),
         entrance_type=EntranceType.TWO_WAY,
         related_events=[Events.LAVA_CAVES],
     )

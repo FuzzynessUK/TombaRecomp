@@ -645,7 +645,7 @@ class EventHandler:
             & Has(Items.BLUE_EVIL_PIG_BAG)
             & Has(Items.NAVY_EVIL_PIG_BAG)
             & Has(Items.PINK_EVIL_PIG_BAG)
-            # the Green pig caught (open world: from the start, no bag)
+            # the Green pig caught (his bag, his boss)
             & HasCleared(Events.LAVA_CAVES)
             & Has(Items.ORANGE_EVIL_PIG_BAG)
             & Has(Items.YELLOW_EVIL_PIG_BAG),
@@ -784,7 +784,7 @@ class EventHandler:
             Events.THE_PHOENIXS_FAVORITE,
             Sections.LAVA_CAVES.name,
             started_rule=HasCleared(Events.DEATH_FRUIT_JUICE),
-            cleared_rule=HasCleared(Events.LAVA_CAVES) & Has(Items.BUNK_FLOWER, 5),
+            cleared_rule=Rules.LAVA_CAVES_FIRE_OUT & Has(Items.BUNK_FLOWER, 5),
         ),
         EventData(
             0xAC, Events.THE_FIRE_PIG_BAG, Sections.LAVA_CAVES.name, cleared_rule=Has(Items.THOUSAND_YEAR_OLD_KEY)
@@ -882,7 +882,7 @@ class EventHandler:
             0xBE,
             Events.THE_TROUBLED_THIEF,
             Sections.LAVA_CAVES.name,
-            started_rule=HasCleared(Events.LAVA_CAVES),
+            started_rule=Rules.LAVA_CAVES_FIRE_OUT,
             cleared_rule=Has(Items.WHAT_THE_THIEF_LOST),
         ),
         EventData(

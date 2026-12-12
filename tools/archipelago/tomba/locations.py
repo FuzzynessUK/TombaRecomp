@@ -14,7 +14,7 @@ from .items import ItemHandler, ItemData, TombaItem, PANTS
 from .sections import Section, Sections
 from .helpers import HasStarted, HasCleared, Started, Cleared, Rules
 from .events import EventHandler
-from .open_world import ABILITY_GATES, start_abilities, furious_tornado_removed, start_cleared_events, start_open_events
+from .open_world import start_logic_events, furious_tornado_removed, start_cleared_events, start_open_events
 from .bitutils import Bitmask, Trigger
 
 if TYPE_CHECKING:
@@ -2210,11 +2210,9 @@ def create_events(world: TombaWorld) -> None:
     for name in open_cleared:
         origin.add_event(Cleared(name), location_type=TombaLocation, item_type=TombaItem)
 
-    # Open world: abilities given at the start (logic events, the gate's name)
-    abilities = start_abilities(world)
-    for name, bit in ABILITY_GATES.items():
-        if abilities & bit:
-            origin.add_event(f"{name} (Open World)", name, location_type=TombaLocation, item_type=TombaItem)
+    # Open world: what the open gates give at the start (logic events)
+    for name in start_logic_events(world):
+        origin.add_event(f"{name} (Open World)", name, location_type=TombaLocation, item_type=TombaItem)
 
     # Add force cleared events from Randomization as events
     if world.options.entrance_randomization:

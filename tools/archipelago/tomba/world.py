@@ -15,7 +15,7 @@ from .items import ItemHandler, TombaItem
 from .regions import get_randomizable_doors
 from .events import EventHandler
 from BaseClasses import LocationProgressType
-from .open_world import chicks_required, excluded_locations, start_abilities, start_cleared_events, start_pants, start_started_events
+from .open_world import chicks_required, excluded_locations, start_abilities, start_purified, start_cleared_events, start_pants, start_started_events
 
 
 class TombaWorld(World):
@@ -184,6 +184,8 @@ class TombaWorld(World):
         slot_data["open_world_pants"] = start_pants(self)
         # Open world: ability bits to set at the start (0x8009BCEC; 0x40 = Animal Dash)
         slot_data["open_world_abilities"] = start_abilities(self)
+        # Open world: purification bits to set at the start (8009C62B; 0x04 = Lava Caves fire out)
+        slot_data["open_world_purified"] = start_purified(self)
         # Archipelago sprites: [location id, sprite, vanilla item game id] for pickups and
         # chests (located by their "at" flag); sprite is a Tomba item's game id or 0x100 for
         # another game's item (the Archipelago logo)

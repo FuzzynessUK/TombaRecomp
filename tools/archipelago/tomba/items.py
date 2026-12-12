@@ -9,7 +9,7 @@ from BaseClasses import Item, ItemClassification as IC
 
 from . import constants
 from .constants import Items
-from .open_world import chicks_required, furious_tornado_removed, green_pig_removed, start_items
+from .open_world import chicks_required, furious_tornado_removed, start_items
 
 if TYPE_CHECKING:
     from .world import TombaWorld
@@ -370,8 +370,6 @@ class ItemHandler:
 
         # Open world: starting items are not in the pool
         disabled_items += start_items(world)
-        if green_pig_removed(world):
-            disabled_items += [Items.GREEN_EVIL_PIG_BAG]
 
         if world.options.start_with_parasol:
             disabled_items += [Items.FUNKY_PARASOL]

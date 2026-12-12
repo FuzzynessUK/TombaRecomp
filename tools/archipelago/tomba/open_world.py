@@ -32,13 +32,9 @@ CLEARED_EVENT_GATES: dict[str, tuple[str, ...]] = {
     # Haunted Mansion doors and Baron's flight (0x31, 0x32 cleared; the client
     # also opens the Baccus Village door, as the entrance randomizer does)
     "Haunted Mansion": (Events.A_DRINK_FOR_GROWNUPS, Events.ROAD_TO_BACCUS_LAKE),
-    # The fire in the Lava Caves (0x22 cleared and the caves purified, bit
-    # 0x04 of 8009C62B, which the client sets). Normally the Green pig's
-    # capture. The Fire Pig Bag (0xAC) can't be done once the fire is gone:
-    # the client clears it too, and sends Charles' Pants, as it always does
-    # when the Lava Caves are cleared. The Green pig then counts as caught (no
-    # boss door in the Laughing Room): his bag leaves the pool (green_pig_removed).
-    "Lava Caves Fire": (Events.LAVA_CAVES, Events.THE_FIRE_PIG_BAG),
+    # The fire in the Lava Caves (PURIFIED_GATES). The Fire Pig Bag (0xAC)
+    # can't be done once the fire is gone: it is cleared.
+    "Lava Caves Fire": (Events.THE_FIRE_PIG_BAG,),
     # The Watch Tower's elevator (the hollow tree) to the Underground Maze has
     # power (0x4D cleared; the game then starts What's Under the Forest?).
     # The bombed door stays: We Need Power is untouched.
@@ -85,6 +81,23 @@ START_ITEM_GATES: dict[str, str] = {
 # his Bananas, and they still clear it.
 ABILITY_GATES: dict[str, int] = {
     "Animal Dash": 0x40,
+}
+
+# Gate name -> purification bits the client sets at the start (8009C62B).
+# 0x04: the Lava Caves fire is out, normally done by catching the Green pig.
+# Lava Caves (0x22) stays as it was: the client's hook keeps the Green pig's
+# door in the Laughing Room (it hides while 0x04 is set) until he is caught,
+# and catching him clears the event and sends its checks as usual. Logic: a
+# "Lava Caves Purified" logic event at the start (the way into the purified
+# caves); the Green Evil Pig Bag stays a progression item.
+PURIFIED_GATES: dict[str, int] = {
+    "Lava Caves Fire": 0x04,
+}
+
+# Logic events at the start for the open gates (gate name -> logic event)
+ORIGIN_LOGIC_EVENTS: dict[str, str] = {
+    "Animal Dash": "Animal Dash",
+    "Lava Caves Fire": "Lava Caves Purified",
 }
 
 # Pants byte values the client writes (0x8009C61B)
@@ -139,11 +152,17 @@ def furious_tornado_removed(world: TombaWorld) -> bool:
     return Events.CLEAR_THE_FOG in start_cleared_events(world)
 
 
-def green_pig_removed(world: TombaWorld) -> bool:
-    """The Green pig (the Laughing Room's boss door) is the Lava Caves' pig: with
-    the Lava Caves Fire gate open he counts as caught from the start, his door
-    never appears, and the Green Evil Pig Bag has no use (not in the pool)."""
-    return Events.LAVA_CAVES in start_cleared_events(world)
+def start_purified(world: TombaWorld) -> int:
+    """Purification bits the client sets at the start (8009C62B), or 0."""
+    bits = 0
+    for bit in _open_gates(world, PURIFIED_GATES):
+        bits |= bit
+    return bits
+
+
+def start_logic_events(world: TombaWorld) -> list[str]:
+    """Logic events reachable from the start for the open gates."""
+    return _open_gates(world, ORIGIN_LOGIC_EVENTS)
 
 
 def start_items(world: TombaWorld) -> list[str]:

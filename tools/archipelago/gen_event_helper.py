@@ -253,6 +253,8 @@ AP_THRESHOLDS = {"150,000 AP": 150}
 # Logic events read from the game's ability word 8009BCEC (constants.ANIMAL_DASH:
 # the monkey teaches it, or open world gives it at the start)
 ABILITY_BITS = {"Animal Dash": 0x40}
+# ...and from the purification flags 8009C62B (constants.LAVA_CAVES_PURIFIED)
+PURIFIED_BITS = {"Lava Caves Purified": 0x04}
 
 
 def c_string(text):
@@ -276,7 +278,8 @@ def main():
 
     nodes = []       # (op, a, b): op 0 true, 1 has(item a, count b), 2 started(ev a),
                      # 3 cleared(ev a), 4 region(a), 5 and(first child list index a, count b), 6 or,
-                     # 7 AP money >= a thousand, 8 ability bits a set (8009BCEC)
+                     # 7 AP money >= a thousand, 8 ability bits a set (8009BCEC),
+                     # 9 purification bits a set (8009C62B)
     child_list = []
     unknown = set()
 
@@ -290,6 +293,8 @@ def main():
                 nodes.append((7, AP_THRESHOLDS[name], 0))
             elif name in ABILITY_BITS:
                 nodes.append((8, ABILITY_BITS[name], 0))
+            elif name in PURIFIED_BITS:
+                nodes.append((9, PURIFIED_BITS[name], 0))
             elif name not in item_ids:
                 unknown.add(("item", name))
                 nodes.append((0, 0, 0))
@@ -377,7 +382,7 @@ def main():
         "",
         "namespace teh {",
         "",
-        "enum RuleOp : uint8_t { OP_TRUE, OP_HAS, OP_STARTED, OP_CLEARED, OP_REGION, OP_AND, OP_OR, OP_AP_K, OP_ABILITY };",
+        "enum RuleOp : uint8_t { OP_TRUE, OP_HAS, OP_STARTED, OP_CLEARED, OP_REGION, OP_AND, OP_OR, OP_AP_K, OP_ABILITY, OP_PURIFIED };",
         "struct RuleNode { uint8_t op; uint16_t a; uint16_t b; };",
         "struct Edge { uint16_t from, to, rule; uint8_t door_area, door_section, door_entrance; };",
         "struct SectionRegion { uint8_t area, section; uint16_t region; };",

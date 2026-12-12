@@ -251,9 +251,9 @@ class OpenWorldExceptions(OptionSet):
     is gone (Clear the Fog cleared at the start).
     "Haunted Mansion": the Haunted Mansion's doors are open and Baron can fly
     (A Drink for Grownups and Road to Baccus Lake cleared at the start).
-    "Lava Caves Fire": the fire in the Lava Caves is gone (Lava Caves and The Fire
-    Pig Bag cleared at the start; the Green pig counts as caught: his door in the
-    Laughing Room never appears, and the Green Evil Pig Bag is not in the pool).
+    "Lava Caves Fire": the fire in the Lava Caves is gone (The Fire Pig Bag cleared
+    at the start). The Green pig is still there: his door in the Laughing Room
+    appears with the Green Evil Pig Bag, and catching him clears Lava Caves.
     "Elevator": the Watch Tower's elevator to the Underground Maze has power (The
     Civilization Machine cleared at the start); the door you bomb still needs a Bomb.
     "Boarded Doors": the boarded doors of the Forest of 100 Flowers to Wobbly

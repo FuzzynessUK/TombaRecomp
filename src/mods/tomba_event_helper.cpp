@@ -93,6 +93,7 @@ struct GameView {
     uint8_t inventory[256] = {};
     uint32_t ap = 0;
     uint32_t abilities = 0;   // 8009BCEC (0x40 Animal Dash)
+    uint8_t purified = 0;     // 8009C62B (0x04 Lava Caves fire out)
     uint8_t area = 0xFF;
     uint8_t section = 0xFF;
     uint8_t reach[kRegionCount] = {};
@@ -145,6 +146,7 @@ bool eval(const GameView& v, uint16_t n) {
         return false;
     case OP_AP_K: return v.ap >= (uint32_t)r.a * 1000u;
     case OP_ABILITY: return (v.abilities & r.a) == r.a;
+    case OP_PURIFIED: return (v.purified & r.a) == r.a;
     }
     return false;
 }
@@ -671,6 +673,7 @@ void draw_rule(const GameView& v, uint16_t n, int self_event, int depth) {
     case OP_REGION: std::snprintf(buf, sizeof buf, "Reach %s", kRegionNames[r.a]); break;
     case OP_AP_K: std::snprintf(buf, sizeof buf, "Have %u,000 AP", r.a); break;
     case OP_ABILITY: std::snprintf(buf, sizeof buf, "%s", r.a == 0x40 ? "Can Animal Dash" : "Have the ability"); break;
+    case OP_PURIFIED: std::snprintf(buf, sizeof buf, "%s", r.a == 0x04 ? "The Lava Caves fire is out" : "Purified"); break;
     case OP_OR: std::snprintf(buf, sizeof buf, "One of:"); break;
     default: buf[0] = 0; break;
     }
@@ -1321,6 +1324,7 @@ void helper_vblank(void) {
         }
         v.ap = psx_mod_read_word(AP_MONEY);
         v.abilities = psx_mod_read_word(0x8009BCECu);
+        v.purified = psx_mod_read_byte(0x8009C62Bu);
         v.area = psx_mod_read_byte(AREA);
         v.section = psx_mod_read_byte(SECTION);
         uint8_t checked[kMaxLocationId / 8];

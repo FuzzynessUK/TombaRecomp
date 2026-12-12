@@ -1,6 +1,6 @@
 from rule_builder.rules import Has, CanReachLocation, CanReachRegion
 
-from .constants import ANIMAL_DASH, Events, Items
+from .constants import ANIMAL_DASH, LAVA_CAVES_PURIFIED, Events, Items
 from .sections import Sections
 
 
@@ -41,6 +41,9 @@ class Rules:
     # The monkey teaches the Animal Dash; open world can give it at the start
     HAS_ANIMAL_DASH = HasCleared(Events.A_HUNGRY_MONKEY) | Has(ANIMAL_DASH)
     CAN_DASH = HAS_ANIMAL_DASH | Has(Items.SACRED_FISH)
+    # The Lava Caves fire is out: the Green pig caught, or open world put it out
+    # (then the Green pig is still there to catch: Lava Caves stays an event)
+    LAVA_CAVES_FIRE_OUT = HasCleared(Events.LAVA_CAVES) | Has(LAVA_CAVES_PURIFIED)
     CAN_SWIM = HasCleared(Events.I_CANT_SWIM) | Has(Items.SACRED_FISH)
     CAN_DIVE = HasCleared(Events.WHATS_UNDERWATER)
     CAN_BIG_JUMP = HAS_ANIMAL_DASH | HAS_PANTS_LEVEL_1 | HAS_ANY_FISH | HAS_BLUE_POWDER
