@@ -789,12 +789,14 @@ struct Game {
     // The gates are opened as the new game starts (on_new_game_start); a client
     // that connects after that (a slow server) never saw it. Every event the
     // open world clears is meant to be cleared from the start, so whenever one
-    // is not (in play, events read), open them now. Once open this does nothing.
+    // was never touched (in play, events read), open them now. An event the
+    // game has moved on itself (a scene that starts it again, as Baccus
+    // Village's drunk does) is left to the game: clearing it mid-scene broke it.
     void ensure_open_world() {
         if (!slot_bool("open_world") || !is_playing() || !events_initialized || !event_commands.empty()) return;
         give_open_world_abilities();
         for (uint8_t id : slot_event_ids("open_world_cleared_events"))
-            if (event_states[id] != CLEARED) {
+            if (event_states[id] == UNDISCOVERED) {
                 log("Open world: the start gates were not open (connected late?)");
                 open_world_start();
                 return;
@@ -1408,7 +1410,13 @@ struct Game {
         }
     }
 
+    // Only before Baccus Village's chain has begun: once A Drink for Grownups
+    // is under way (the man rides on Tomba's back into the mansion, to the
+    // Civilization Room's machine) the game loads the mansion itself, and
+    // clearing the events here threw him off mid-way: the chain broke, and
+    // with it the man outside the bar who puts out the Mouse Pig Bag chest.
     void on_haunted_mansion_irregular_entry() {
+        if (get_event_state(E::A_DRINK_FOR_GROWNUPS) != UNDISCOVERED) return;
         clear(E::A_DRINK_FOR_GROWNUPS);   // the mansion won't load otherwise
         clear(E::ROAD_TO_BACCUS_LAKE);    // softlock at Baccus Lake
     }
