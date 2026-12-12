@@ -698,6 +698,71 @@ void draw_rule(const GameView& v, uint16_t n, int self_event, int depth) {
 const char* kStatusText[4] = {"Not found yet", "Found - needs something first", "Found - can be completed now",
                               "Completed"};
 
+// The game's own event descriptions (the Event menu's "View"), read from the
+// player's disc: SYSTEM/DSPSUB.BIN holds a WFM3 font of 59 glyphs and, after
+// it, one text record per event id (FFFA, five words, glyph codes 0x80nn,
+// FFFD a line break, FFFC the end). The glyphs are numbered in order of first
+// use, so a glyph's number says which character it is (kDescGlyphs, worked
+// out from the text); no game text is kept here.
+// glyph number -> character (0x00-0x3A), worked out from the text
+constexpr char kDescGlyphs[] = "Find thebraclsoyKmPg.M10YOWBwkfTup?LNCEv,DIAjHSxR'VG?JUQz!-";
+char desc_glyph(unsigned g) { return g < sizeof kDescGlyphs - 1 ? kDescGlyphs[g] : '?'; }
+
+std::string g_desc[256];   // by record
+std::atomic<bool> g_desc_ready{false};
+
+// Event id -> its description: record id up to 0x41; one record of the
+// unused 0x42-0x48 is missing, so from 0x49 on it is record id - 1 (checked
+// against every event's name).
+const std::string* event_description(uint8_t id) {
+    if (!g_desc_ready) return nullptr;
+    int r = id <= 0x41 ? id : id >= 0x49 ? id - 1 : -1;
+    if (r < 0 || g_desc[r].empty()) return nullptr;
+    return &g_desc[r];
+}
+
+// Emulation thread, once: decode the descriptions from the disc.
+void load_descriptions() {
+    static bool tried = false;
+    if (tried || !psx_mod_game_started()) return;
+    tried = true;
+    uint32_t n = 0;
+    if (!psx_mod_read_disc_file("SYSTEM/DSPSUB.BIN", nullptr, 0, &n) || n < 0x1000) return;
+    std::vector<uint8_t> d(n);
+    if (!psx_mod_read_disc_file("SYSTEM/DSPSUB.BIN", d.data(), n, &n)) return;
+    auto u16 = [&](size_t at) { return (unsigned)(d[at] | (d[at + 1] << 8)); };
+    // the WFM3 block with 59 glyphs
+    size_t base = 0;
+    for (size_t i = 0; i + 16 < n; ++i)
+        if (d[i] == 'W' && d[i + 1] == 'F' && d[i + 2] == 'M' && d[i + 3] == '3' && u16(i + 14) == 59) { base = i; break; }
+    if (!base) return;
+    std::vector<std::string> recs;
+    for (size_t p = base + 144; p + 2 < n && recs.size() < 256;) {
+        if (u16(p) != 0xFFFA) { ++p; continue; }
+        p += 12;
+        std::string t;
+        while (p + 2 < n) {
+            unsigned c = u16(p); p += 2;
+            if (c == 0xFFFC || c == 0xFFFB || c == 0xFFFF) break;
+            if (c == 0xFFFD) t += ' ';
+            else if (c >= 0x8000) t += desc_glyph(c & 0xFF);
+        }
+        recs.push_back(t);
+    }
+    // the first record is event 0x00's: check the table matches this disc
+    if (recs.empty() || recs[0].rfind("Find the bracelet", 0) != 0) return;
+    for (size_t i = 0; i < recs.size(); ++i) {
+        std::string t = recs[i];
+        while (!t.empty() && t.back() == ' ') t.pop_back();
+        size_t q = t.find("  ");
+        while (q != std::string::npos) { t.erase(q, 1); q = t.find("  "); }
+        if (t.find_first_not_of("? ") == std::string::npos) t.clear();   // unused ids
+        g_desc[i] = t;
+    }
+    g_desc_ready = true;
+    std::printf("event helper: %u event descriptions read from the disc%c", (unsigned)recs.size(), 10);
+}
+
 // Hand-written hints for events whose rule alone doesn't say what to do.
 const char* event_how(uint8_t id) {
     switch (id) {
@@ -727,6 +792,10 @@ void draw_details(const GameView& v, const Settings& s, bool popout) {
         ImGui::TextWrapped("%s", e.name);
         ImGui::PopStyleColor();
         ImGui::TextDisabled("%s", kStatusText[st]);
+        if (const std::string* desc = event_description(e.id)) {
+            ImGui::Spacing();
+            ImGui::TextWrapped("%s", desc->c_str());
+        }
         ImGui::Separator();
         ImGui::TextColored(s.area_col, "Where");
         ImGui::Indent(12.0f);
@@ -1297,6 +1366,7 @@ void helper_vblank(void) {
         const uint8_t a = psx_mod_read_byte(AREA), sct = psx_mod_read_byte(SECTION);
         if (a < 0x20 && sct < 0x20) g_visited[a][sct] = 1;
     }
+    load_descriptions();   // once, a small file
     if (!g_active) return;
     if (++g_tick < 10) return;   // six times a second is plenty
     g_tick = 0;
