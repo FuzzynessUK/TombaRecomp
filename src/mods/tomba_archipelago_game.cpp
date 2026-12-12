@@ -1122,6 +1122,11 @@ struct Game {
                 log("Take Out cleared first: Hide and Go Seek can no longer be done, clearing it");
                 clear(E::HIDE_AND_GO_SEEK);
             }
+        } else if (n == E::TEARS_FROM_A_FLOWER) {
+            // The Mushroom Forest man who gives the Tear Jar is gone once the
+            // tears are collected (his actor finishes at once when 0x28 is
+            // cleared): with the Tear Jar from Archipelago he was never met
+            check("Tear Jar", R::MUSHROOM_FOREST);
         } else if (n == E::LOOK_AND_SEE) {
             check(L::TELESCOPE, R::WATCH_TOWER);
         } else if (n == E::WHERED_THE_LIGHTS_GO) {
