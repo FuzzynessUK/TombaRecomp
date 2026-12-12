@@ -645,7 +645,8 @@ class EventHandler:
             & Has(Items.BLUE_EVIL_PIG_BAG)
             & Has(Items.NAVY_EVIL_PIG_BAG)
             & Has(Items.PINK_EVIL_PIG_BAG)
-            & Has(Items.GREEN_EVIL_PIG_BAG)
+            # the Green pig caught (open world: from the start, no bag)
+            & HasCleared(Events.LAVA_CAVES)
             & Has(Items.ORANGE_EVIL_PIG_BAG)
             & Has(Items.YELLOW_EVIL_PIG_BAG),
         ),

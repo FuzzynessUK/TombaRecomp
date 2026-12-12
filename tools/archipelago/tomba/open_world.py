@@ -36,7 +36,8 @@ CLEARED_EVENT_GATES: dict[str, tuple[str, ...]] = {
     # 0x04 of 8009C62B, which the client sets). Normally the Green pig's
     # capture. The Fire Pig Bag (0xAC) can't be done once the fire is gone:
     # the client clears it too, and sends Charles' Pants, as it always does
-    # when the Lava Caves are cleared.
+    # when the Lava Caves are cleared. The Green pig then counts as caught (no
+    # boss door in the Laughing Room): his bag leaves the pool (green_pig_removed).
     "Lava Caves Fire": (Events.LAVA_CAVES, Events.THE_FIRE_PIG_BAG),
     # The Watch Tower's elevator (the hollow tree) to the Underground Maze has
     # power (0x4D cleared; the game then starts What's Under the Forest?).
@@ -136,6 +137,13 @@ def furious_tornado_removed(world: TombaWorld) -> bool:
     """The Furious Tornado only clears the fog: with the Fog gate open it is
     out of the game (not in the pool, the Mailbox gives a random item)."""
     return Events.CLEAR_THE_FOG in start_cleared_events(world)
+
+
+def green_pig_removed(world: TombaWorld) -> bool:
+    """The Green pig (the Laughing Room's boss door) is the Lava Caves' pig: with
+    the Lava Caves Fire gate open he counts as caught from the start, his door
+    never appears, and the Green Evil Pig Bag has no use (not in the pool)."""
+    return Events.LAVA_CAVES in start_cleared_events(world)
 
 
 def start_items(world: TombaWorld) -> list[str]:
