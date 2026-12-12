@@ -81,7 +81,11 @@ void tomba_ap_sprites_enable(int enabled) { s_enabled = enabled; }
 static int find_show(uint32_t address, uint8_t mask, uint8_t id, uint16_t* show) {
     unsigned n = s_n_sprites;
     for (unsigned i = 0; i < n; ++i)
-        if (s_sprites[i].address == address && s_sprites[i].mask == mask && s_sprites[i].vanilla == id) {
+        /* the apworld's ids from 0xA0 up (1Up FE, Max Vitality FF, Apple FD,
+         * AP Crystal FC, Heal FB, Cry/Laugh FA) are its own, not the pickup's
+         * (a 1Up is 0x10 in the game): those match on the flag alone */
+        if (s_sprites[i].address == address && s_sprites[i].mask == mask &&
+            (s_sprites[i].vanilla >= 0xA0 || s_sprites[i].vanilla == id)) {
             *show = s_sprites[i].show;
             return 1;
         }
