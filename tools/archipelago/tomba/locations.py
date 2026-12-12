@@ -652,14 +652,14 @@ class LocationHandler:
             rule=Has(Items.MILLION_YEAR_OLD_KEY) & (Rules.CAN_GRAPPLE | Has(Items.FUNKY_PARASOL)),
             at=Bitmask(0x09BD1F, 0x04),
         ),
-        ItemLocData(
+        ChestLocData(
             "Charity Entrance Left",
             Regions.CHARITY_SQUARE,
             Items.CHARITY_WINGS,
             Sections.CHARITY_SQUARE,
             at=Bitmask(0x09BD20, 0x10),
         ),
-        ItemLocData(
+        ChestLocData(
             "Charity Entrance Right",
             Regions.CHARITY_SQUARE,
             Items.CHARITY_WINGS,
