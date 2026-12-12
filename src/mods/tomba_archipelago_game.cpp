@@ -23,6 +23,7 @@ void tomba_warp_rules_apply(unsigned flags);
 void tomba_bunk_flowers_apply(unsigned required);
 // tomba_chicks.c: Chicks the 100 Year Old Man checks for (YAML chicks_required)
 void tomba_chicks_apply(unsigned required);
+void tomba_coconut_apply(int missing);
 // tomba_ap_sprites.c: pickups drawn as what they hold (YAML archipelago_sprites); per
 // location flag byte/mask: sprite (game id, 0x100 = Archipelago logo) and the vanilla item id
 void tomba_ap_sprites_set(const uint32_t* addresses, const uint8_t* masks, const uint16_t* shows,
@@ -2106,6 +2107,10 @@ void on_vblank() {
         if (flowers >= 0 && flowers < 5) tomba_bunk_flowers_apply((unsigned)flowers);
         int64_t chicks = slot_value("chicks_required").as_int(4);
         if (chicks >= 0) tomba_chicks_apply(chicks < 4 ? (unsigned)chicks : 4u);   // hooked at the old man's check
+        {   // the tree's Bomb stays while its check is missing (tomba_jungle.c)
+            const LocationRow* r = game.location(get_name("Coconut Tree", R::MASAKARI_JUNGLE));
+            tomba_coconut_apply(r && game.is_missing(*r));
+        }
     }
 
     // Archipelago sprites: once a session, when the slot data has them
