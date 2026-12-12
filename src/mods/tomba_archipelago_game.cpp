@@ -998,6 +998,17 @@ struct Game {
             if (r.trigger_values[v >> 5] & (1u << (v & 31))) check_row(r);
         }
         if (get_flag(0x09C1BD, 0xFF)) on_campfire_extinguished();
+        // 8009C215 is the bucket's progress, not bits: 1-3 found, 4 filled. A
+        // Bucket from Archipelago filled at the Watch Tower takes it straight
+        // to 4 and the Wobbly Wharf bucket is gone, so "Find a bucket" (1-3)
+        // could never be had. Sent only: writing its bits would break the value.
+        if (get_flag(0x09C215, 0x04)) {
+            const LocationRow* r = location(get_name("Find a bucket", R::WOBBLY_WHARF));
+            if (r && is_missing(*r)) {
+                log("Find a bucket: the bucket is already filled, so it counts");
+                check_locations({ r->id });
+            }
+        }
     }
 
     void handle_location(const std::string& name) {
@@ -1104,6 +1115,13 @@ struct Game {
         if (n == E::HIDE_AND_GO_SEEK) {
             clear(E::TAKE_OUT);   // softlocked once this one is cleared
             check(L::FIND_MY_SON, R::HIDDEN_VILLAGE);
+        } else if (n == E::TAKE_OUT) {
+            // The other way round: once Take Out is done the hiding boy is
+            // gone, so Hide and Go Seek can never be cleared in the game
+            if (get_event_state(E::HIDE_AND_GO_SEEK) != CLEARED) {
+                log("Take Out cleared first: Hide and Go Seek can no longer be done, clearing it");
+                clear(E::HIDE_AND_GO_SEEK);
+            }
         } else if (n == E::LOOK_AND_SEE) {
             check(L::TELESCOPE, R::WATCH_TOWER);
         } else if (n == E::WHERED_THE_LIGHTS_GO) {
