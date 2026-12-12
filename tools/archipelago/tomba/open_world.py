@@ -79,6 +79,13 @@ START_ITEM_GATES: dict[str, str] = {
     "Miner's Hat": Items.MINERS_HAT,
 }
 
+# Gate name -> ability bits the client sets at the start (0x8009BCEC). The
+# event that normally teaches it is left alone: A Hungry Monkey still wants
+# his Bananas, and they still clear it.
+ABILITY_GATES: dict[str, int] = {
+    "Animal Dash": 0x40,
+}
+
 # Pants byte values the client writes (0x8009C61B)
 PANTS_IDS: dict[str, int] = {
     Items.DASHING_PANTS: 2,
@@ -141,6 +148,14 @@ def start_pants(world: TombaWorld) -> int:
         if name in PANTS_IDS:
             return PANTS_IDS[name]
     return 0
+
+
+def start_abilities(world: TombaWorld) -> int:
+    """Ability bits the client sets at the start (0x8009BCEC), or 0."""
+    bits = 0
+    for bit in _open_gates(world, ABILITY_GATES):
+        bits |= bit
+    return bits
 
 
 def excluded_locations(world: TombaWorld) -> list[str]:

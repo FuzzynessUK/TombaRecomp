@@ -15,6 +15,8 @@ RELEASE_TYPE: ReleaseType = ReleaseType.BETA
 MAX_LIVES = 99
 
 VICTORY = "Victory"
+# Logic event: Tomba can dash (the monkey taught him, or open world gave it)
+ANIMAL_DASH = "Animal Dash"
 VILLAGE_OF_ALL_BEGINNINGS_FOG_DISSIPATED = "Village Of All Beginnings Fog Dissipated"
 
 # Handling of found items in game

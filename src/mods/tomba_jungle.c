@@ -1,4 +1,4 @@
-/* Masakari Jungle mods.
+/* Masakari Jungle and monkey mods.
  *
  * (A hook that replayed the bridge scene when swimming was learned first was
  * tried and removed: the river's rescue then started with Tomba swimming and
@@ -41,4 +41,33 @@ static void on_bomb_event(struct CPUState* cpu, uint32_t pc) {
 
 PSX_MOD_CONSTRUCTOR(tomba_register_coconut) {
     (void)psx_mod_register_instruction_plugin(PLUGIN, SITE_BOMB, BEQ_V1_ZERO_GONE, on_bomb_event);
+}
+
+/* A Hungry Monkey (event 0xA6, Village of All Beginnings) with the Animal Dash
+ * given early (open world sets bit 0x40 of the ability word 8009BCEC).
+ *
+ * Once the event is cleared, the monkey's "still running?" test (village
+ * overlay) keeps him only while Tomba can't dash yet:
+ *     lw    v0, -0x4314(v0)       8C42BCEC   ability word
+ *     nop
+ *     andi  v0, v0, 0x40          30420040
+ * The scene clears the event first, then waits and sets the dash bit as it
+ * ends (stage 8009C225 0x0A -> 0x0B) and gives the controls back. With the
+ * bit already set the monkey stopped right after the event cleared, the
+ * scene never ended and Tomba was left with no controls. While the stage is
+ * before 0x0B the bit reads as unset here; vanilla never has the bit then. */
+#define SITE_MONKEY_DASH 0x80136AB8u
+#define ANDI_V0_DASH 0x30420040u
+#define LW_ABILITIES 0x8C42BCECu
+#define MONKEY_STAGE 0x8009C225u
+#define MONKEY_STAGE_TAUGHT 0x0Bu
+#define REG_V0 2
+
+static void on_monkey_dash(struct CPUState* cpu, uint32_t pc) {
+    if (psx_mod_read_word(pc - 8) != LW_ABILITIES) return;   /* another area's code */
+    if (psx_mod_read_byte(MONKEY_STAGE) < MONKEY_STAGE_TAUGHT) cpu->gpr[REG_V0] &= ~0x40u;
+}
+
+PSX_MOD_CONSTRUCTOR(tomba_register_monkey_dash) {
+    (void)psx_mod_register_instruction_plugin(PLUGIN, SITE_MONKEY_DASH, ANDI_V0_DASH, on_monkey_dash);
 }

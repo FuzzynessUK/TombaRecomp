@@ -14,7 +14,7 @@ from .items import ItemHandler, ItemData, TombaItem, PANTS
 from .sections import Section, Sections
 from .helpers import HasStarted, HasCleared, Started, Cleared, Rules
 from .events import EventHandler
-from .open_world import furious_tornado_removed, start_cleared_events, start_open_events
+from .open_world import ABILITY_GATES, start_abilities, furious_tornado_removed, start_cleared_events, start_open_events
 from .bitutils import Bitmask, Trigger
 
 if TYPE_CHECKING:
@@ -746,7 +746,7 @@ class LocationHandler:
             rule=Has(Items.MILLION_YEAR_OLD_KEY)
             & (
                 HasCleared(Events.PHOENIX_MOUNTAIN)
-                | (HasCleared(Events.A_HUNGRY_MONKEY) & (Has(Items.DASHING_PANTS) | Has(Items.FLASH_PANTS)))
+                | (Rules.HAS_ANIMAL_DASH & (Has(Items.DASHING_PANTS) | Has(Items.FLASH_PANTS)))
                 | Rules.HAS_ANY_FISH
                 | Rules.HAS_ANY_JEWEL
                 | Rules.HAS_BLUE_POWDER
@@ -900,7 +900,7 @@ class LocationHandler:
             & (
                 HasCleared(Events.PHOENIX_MOUNTAIN)
                 | (
-                    HasCleared(Events.A_HUNGRY_MONKEY)
+                    Rules.HAS_ANIMAL_DASH
                     & (Rules.HAS_PANTS_LEVEL_1 | Has(Items.JEWEL_OF_FIRE) | Has(Items.JEWEL_OF_WATER))
                     | Has(Items.JEWEL_OF_WIND)
                     | Rules.HAS_ANY_FISH
@@ -918,7 +918,7 @@ class LocationHandler:
             & (
                 HasCleared(Events.PHOENIX_MOUNTAIN)
                 | (
-                    HasCleared(Events.A_HUNGRY_MONKEY)
+                    Rules.HAS_ANIMAL_DASH
                     & (Rules.HAS_PANTS_LEVEL_1 | Has(Items.JEWEL_OF_FIRE) | Has(Items.JEWEL_OF_WATER))
                     | Has(Items.JEWEL_OF_WIND)
                     | Rules.HAS_ANY_FISH
@@ -1502,7 +1502,7 @@ class LocationHandler:
                 | Rules.HAS_ANY_FISH
                 | Rules.HAS_BLUE_POWDER
                 | (
-                    HasCleared(Events.A_HUNGRY_MONKEY) & Has(Items.FLASH_PANTS)
+                    Rules.HAS_ANIMAL_DASH & Has(Items.FLASH_PANTS)
                     | Has(Items.JEWEL_OF_FIRE)
                     | Has(Items.JEWEL_OF_WATER)
                 )
@@ -2209,6 +2209,12 @@ def create_events(world: TombaWorld) -> None:
     # Open world: cleared when the game starts
     for name in open_cleared:
         origin.add_event(Cleared(name), location_type=TombaLocation, item_type=TombaItem)
+
+    # Open world: abilities given at the start (logic events, the gate's name)
+    abilities = start_abilities(world)
+    for name, bit in ABILITY_GATES.items():
+        if abilities & bit:
+            origin.add_event(f"{name} (Open World)", name, location_type=TombaLocation, item_type=TombaItem)
 
     # Add force cleared events from Randomization as events
     if world.options.entrance_randomization:

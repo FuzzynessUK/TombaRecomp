@@ -766,7 +766,9 @@ struct Game {
     // only started (open_world_started_events: their checks stay), and Tomba
     // wears the pants the slot names (open_world_pants: pants byte, 2 =
     // Dashing, 1 Jumping, 3 Flash, 0 = leave them; the player can keep a gate
-    // closed in the YAML), which show from the next room load.
+    // closed in the YAML), which show from the next room load. Abilities
+    // (open_world_abilities: bits of the ability word 8009BCEC, 0x40 = Animal
+    // Dash) are set without their events: A Hungry Monkey still takes Bananas.
     static std::vector<uint8_t> slot_event_ids(const char* key) {
         std::vector<uint8_t> out;
         tombaap::json::Value ids = slot_value(key);
@@ -790,6 +792,7 @@ struct Game {
     // is not (in play, events read), open them now. Once open this does nothing.
     void ensure_open_world() {
         if (!slot_bool("open_world") || !is_playing() || !events_initialized || !event_commands.empty()) return;
+        give_open_world_abilities();
         for (uint8_t id : slot_event_ids("open_world_cleared_events"))
             if (event_states[id] != CLEARED) {
                 log("Open world: the start gates were not open (connected late?)");
@@ -797,6 +800,16 @@ struct Game {
                 return;
             }
     }
+
+    // Ability bits are in the word's low byte; a new game or an old save gets them alike
+    void give_open_world_abilities() {
+        int64_t bits = slot_value("open_world_abilities").as_int(0) & 0xFF;
+        if (bits && (rd8(A_ABILITIES) & bits) != bits) {
+            log("Open world: giving the start abilities");
+            wr8(A_ABILITIES, (uint8_t)(rd8(A_ABILITIES) | bits));
+        }
+    }
+    static constexpr uint32_t A_ABILITIES = 0x09BCEC;
 
     void open_world_start() {
         log("Open world: opening the start gates");
@@ -817,6 +830,7 @@ struct Game {
         }
         int64_t pants = slot_value("open_world_pants").as_int(0);
         if (pants >= 1 && pants <= 3) wr8(A::TOMBA_PANTS, (uint8_t)pants);
+        give_open_world_abilities();
     }
 
     void patch_game() {
@@ -1985,7 +1999,7 @@ std::vector<std::string> slot_data_keys() {
         "bonus_chests_randomized", "cleared_event_rewards", "chick_amount", "chicks_required", "leaf_butterflies_randomized", "leaf_butterflies_required", "leaf_butterfly_spawn_chance", "bunk_flowers_required",
         "deathlink", "god_mode", "entrance_randomization", "fast_motocross_retry",
         "world_version", "entrance_pairings",
-        "open_world", "open_world_cleared_events", "open_world_started_events", "open_world_pants",
+        "open_world", "open_world_cleared_events", "open_world_started_events", "open_world_pants", "open_world_abilities",
         "start_with_baron", "warp_indoors", "archipelago_sprites", "item_sprites",
         // read by nothing here (the parasol comes as a starting item), but listed
         // so APCpp does not warn about an unmapped key

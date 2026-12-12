@@ -1,6 +1,6 @@
 from rule_builder.rules import Has, CanReachLocation, CanReachRegion
 
-from .constants import Events, Items
+from .constants import ANIMAL_DASH, Events, Items
 from .sections import Sections
 
 
@@ -38,12 +38,14 @@ class Rules:
         | Has(Items.JEWEL_OF_FIRE)
         | Has(Items.JEWEL_OF_WATER)
     )
-    CAN_DASH = HasCleared(Events.A_HUNGRY_MONKEY) | Has(Items.SACRED_FISH)
+    # The monkey teaches the Animal Dash; open world can give it at the start
+    HAS_ANIMAL_DASH = HasCleared(Events.A_HUNGRY_MONKEY) | Has(ANIMAL_DASH)
+    CAN_DASH = HAS_ANIMAL_DASH | Has(Items.SACRED_FISH)
     CAN_SWIM = HasCleared(Events.I_CANT_SWIM) | Has(Items.SACRED_FISH)
     CAN_DIVE = HasCleared(Events.WHATS_UNDERWATER)
-    CAN_BIG_JUMP = HasCleared(Events.A_HUNGRY_MONKEY) | HAS_PANTS_LEVEL_1 | HAS_ANY_FISH | HAS_BLUE_POWDER
+    CAN_BIG_JUMP = HAS_ANIMAL_DASH | HAS_PANTS_LEVEL_1 | HAS_ANY_FISH | HAS_BLUE_POWDER
     CAN_BIGGEST_JUMP = (
-        HasCleared(Events.A_HUNGRY_MONKEY) & (HAS_PANTS_LEVEL_1 | Has(Items.JEWEL_OF_FIRE) | Has(Items.JEWEL_OF_WATER))
+        HAS_ANIMAL_DASH & (HAS_PANTS_LEVEL_1 | Has(Items.JEWEL_OF_FIRE) | Has(Items.JEWEL_OF_WATER))
         | Has(Items.JEWEL_OF_WIND)
         | HAS_ANY_FISH
         | HAS_BLUE_POWDER

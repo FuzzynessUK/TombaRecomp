@@ -266,12 +266,14 @@ class OpenWorldExceptions(OptionSet):
     "Jungle Monkey": the monkey in the Masakari Jungle has had his drink (A Refreshing
     Drink cleared at the start), so the Clock Tower man's Mixer is not needed; the Mixer
     is sent at the start and only holds a junk item.
+    "Animal Dash": Tomba can dash from the start. A Hungry Monkey is not cleared: he still
+    wants Bananas, and giving them clears the event as usual.
     A cleared event's check is not in the pool; a started event's check stays.
     """
 
     display_name = "Open World Exceptions"
 
-    valid_keys = {"Swimming", "Dashing Pants", "Fog", "Haunted Mansion", "Lava Caves Fire", "Elevator", "Key to Ol' Pond", "Miner's Hat", "Boarded Doors", "Dwarf Guards", "Y-Crossing Doors", "Jungle Monkey"}
+    valid_keys = {"Swimming", "Dashing Pants", "Fog", "Haunted Mansion", "Lava Caves Fire", "Elevator", "Key to Ol' Pond", "Miner's Hat", "Boarded Doors", "Dwarf Guards", "Y-Crossing Doors", "Jungle Monkey", "Animal Dash"}
 
     default = frozenset()
 
