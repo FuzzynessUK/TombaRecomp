@@ -784,6 +784,20 @@ struct Game {
         return false;
     }
 
+    // The gates are opened as the new game starts (on_new_game_start); a client
+    // that connects after that (a slow server) never saw it. Every event the
+    // open world clears is meant to be cleared from the start, so whenever one
+    // is not (in play, events read), open them now. Once open this does nothing.
+    void ensure_open_world() {
+        if (!slot_bool("open_world") || !is_playing() || !events_initialized || !event_commands.empty()) return;
+        for (uint8_t id : slot_event_ids("open_world_cleared_events"))
+            if (event_states[id] != CLEARED) {
+                log("Open world: the start gates were not open (connected late?)");
+                open_world_start();
+                return;
+            }
+    }
+
     void open_world_start() {
         log("Open world: opening the start gates");
         for (uint8_t id : slot_event_ids("open_world_cleared_events")) {
@@ -1948,6 +1962,7 @@ struct Game {
         if (tick % 5 == 0) update_messages();
         if (tick % 8 == 0) update_deathlink();
         if (tick % 10 == 0) update_status();
+        if (tick % 20 == 0) ensure_open_world();
         process_items_received();
         update_found_items();
         update_section();

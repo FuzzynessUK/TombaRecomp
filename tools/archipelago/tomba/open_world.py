@@ -42,6 +42,18 @@ CLEARED_EVENT_GATES: dict[str, tuple[str, ...]] = {
     # power (0x4D cleared; the game then starts What's Under the Forest?).
     # The bombed door stays: We Need Power is untouched.
     "Elevator": (Events.THE_CIVILIZATION_MACHINE,),
+    # The Masakari Jungle monkey (0x40 cleared). Normally Banana Juice from the
+    # Clock Tower's Mixer, after Charles' bridge scene: with swimming open that
+    # scene never plays and the monkey stays up his tree. Its reward, the
+    # Mixer, is then sent at the start (the client sends an event's rewards
+    # when it is cleared), and it only holds junk (EXCLUDED_WITH_GATES).
+    "Jungle Monkey": (Events.A_REFRESHING_DRINK,),
+}
+
+# Gate name -> locations that only hold junk when it is open: they are
+# sent as the gate opens, or their NPC can be out of reach for good
+EXCLUDED_WITH_GATES: dict[str, tuple[str, ...]] = {
+    "Jungle Monkey": ("Mixer (Clock Tower Engines Room)",),
 }
 
 # Gate name -> events started at the start
@@ -129,3 +141,11 @@ def start_pants(world: TombaWorld) -> int:
         if name in PANTS_IDS:
             return PANTS_IDS[name]
     return 0
+
+
+def excluded_locations(world: TombaWorld) -> list[str]:
+    """Locations that hold junk only, for the open gates (see EXCLUDED_WITH_GATES)."""
+    if not is_open_world(world):
+        return []
+    kept = world.options.open_world_exceptions.value
+    return [name for gate, names in EXCLUDED_WITH_GATES.items() if gate not in kept for name in names]

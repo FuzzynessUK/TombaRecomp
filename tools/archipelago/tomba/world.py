@@ -14,7 +14,8 @@ from .locations import LocationHandler
 from .items import ItemHandler, TombaItem
 from .regions import get_randomizable_doors
 from .events import EventHandler
-from .open_world import chicks_required, start_cleared_events, start_pants, start_started_events
+from BaseClasses import LocationProgressType
+from .open_world import chicks_required, excluded_locations, start_cleared_events, start_pants, start_started_events
 
 
 class TombaWorld(World):
@@ -40,6 +41,9 @@ class TombaWorld(World):
     def create_regions(self) -> None:
         regions.create_and_connect_regions(self)
         locations.create_all_locations(self)
+        for name in excluded_locations(self):
+            location = self.get_location(name)
+            location.progress_type = LocationProgressType.EXCLUDED
 
     def set_rules(self) -> None:
         rules.set_all_rules(self)

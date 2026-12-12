@@ -263,12 +263,15 @@ class OpenWorldExceptions(OptionSet):
     "Y-Crossing Doors": Y-Crossing's doors to the Lumberjack Factory and the
     Iron Castle are open (We Need Power started at the start); the door you
     bomb still needs a Bomb.
+    "Jungle Monkey": the monkey in the Masakari Jungle has had his drink (A Refreshing
+    Drink cleared at the start), so the Clock Tower man's Mixer is not needed; the Mixer
+    is sent at the start and only holds a junk item.
     A cleared event's check is not in the pool; a started event's check stays.
     """
 
     display_name = "Open World Exceptions"
 
-    valid_keys = {"Swimming", "Dashing Pants", "Fog", "Haunted Mansion", "Lava Caves Fire", "Elevator", "Key to Ol' Pond", "Miner's Hat", "Boarded Doors", "Dwarf Guards", "Y-Crossing Doors"}
+    valid_keys = {"Swimming", "Dashing Pants", "Fog", "Haunted Mansion", "Lava Caves Fire", "Elevator", "Key to Ol' Pond", "Miner's Hat", "Boarded Doors", "Dwarf Guards", "Y-Crossing Doors", "Jungle Monkey"}
 
     default = frozenset()
 
