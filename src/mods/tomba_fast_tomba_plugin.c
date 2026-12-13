@@ -1872,8 +1872,8 @@ typedef struct NpcWait {
     uint32_t code1, instruction1, code2, instruction2;
     int subtype; /* -1: any */
     uint8_t step;
-    int mode;    /* -1: any, else +5 must match */
     int16_t longest;
+    int mode;    /* -1: any, else +5 must match */
 } NpcWait;
 
 static const NpcWait k_npc_waits[] = {
