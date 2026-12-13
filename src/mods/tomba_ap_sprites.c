@@ -390,7 +390,23 @@ static int cmd_sprite_force(const char* args, char* out, int cap) {
     return 0;
 }
 
+/* "sprite_dump PATH": the menu icons as read from the disc (ICON_COUNT x
+ * 12x12 palette indices, then ICON_COUNT x 16 u16 palettes), for checking
+ * which icon each item id gets */
+static int cmd_sprite_dump(const char* args, char* out, int cap) {
+    load_icons();
+    FILE* f = (args && *args && s_icons_state == 1) ? fopen(args, "wb") : NULL;
+    if (f) {
+        fwrite(s_icon, 1, sizeof(s_icon), f);
+        fwrite(s_icon_clut, 1, sizeof(s_icon_clut), f);
+        fclose(f);
+    }
+    snprintf(out, (size_t)cap, "icons=%d written=%d", s_icons_state, f != NULL);
+    return 0;
+}
+
 PSX_MOD_CONSTRUCTOR(tomba_register_ap_sprites) {
+    (void)psx_mod_register_command("sprite_dump", cmd_sprite_dump);
     (void)psx_mod_register_instruction_plugin("tomba.archipelago", SITE_DESCRIPTOR,
                                               SITE_DESCRIPTOR_WORD, on_descriptor);
     (void)psx_mod_register_instruction_plugin("tomba.archipelago", SITE_BANK, SITE_BANK_WORD, on_bank);
