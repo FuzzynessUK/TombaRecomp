@@ -1872,36 +1872,44 @@ typedef struct NpcWait {
     uint32_t code1, instruction1, code2, instruction2;
     int subtype; /* -1: any */
     uint8_t step;
+    int mode;    /* -1: any, else +5 must match */
     int16_t longest;
 } NpcWait;
 
 static const NpcWait k_npc_waits[] = {
     { 0x80116718u, 0x24030168u /* addiu v1,zero,360 */, 0x801166FCu, 0x24040068u /* addiu a0,zero,0x68 */,
-      0, 6, 360 }, /* area 11 sec 1 NPC: finds 0x68 after a long talk, then 360 */
+      0, 6, 360, -1 }, /* area 11 sec 1 NPC: finds 0x68 after a long talk, then 360 */
     { 0x80124CE4u, 0x240200C8u /* addiu v0,zero,200 */, 0x80124CECu, 0x24020079u /* addiu v0,zero,121 */,
-      0, 121, 200 },
+      0, 121, 200, -1 },
     /* the same villagers: showing the Miner's Hat (step 91 text) clears
      * Find Charles (0x4E) at step 70, then waits 200 at step 71 */
-    { 0x80124CE4u, 0x240200C8u, 0x80124CECu, 0x24020079u, 0, 71, 200 },
+    { 0x80124CE4u, 0x240200C8u, 0x80124CECu, 0x24020079u, 0, 71, 200, -1 },
     { 0x80117724u, 0x24030168u /* addiu v1,zero,360 */, 0x80117708u, 0x24040069u /* addiu a0,zero,0x69 */,
-      2, 2, 360 },
+      2, 2, 360, -1 },
     { 0x80117124u, 0x24040066u /* addiu a0,zero,0x66 */, 0x80117170u, 0x2403012Cu /* addiu v1,zero,300 */,
-      0, 1, 300 },
+      0, 1, 300, -1 },
     /* 10,000 Year Old Man (area 8): 300 after clearing 0x76 (step 4) and after
      * finding 0x7E (step 6) */
     { 0x80125D54u, 0x2403012Cu /* addiu v1,zero,300 */, 0x80125E1Cu, 0x2403012Cu /* addiu v1,zero,300 */,
-      0, 4, 300 },
-    { 0x80125D54u, 0x2403012Cu, 0x80125E1Cu, 0x2403012Cu, 0, 6, 300 },
+      0, 4, 300, -1 },
+    { 0x80125D54u, 0x2403012Cu, 0x80125E1Cu, 0x2403012Cu, 0, 6, 300, -1 },
     /* the same man's bead talk (mode 2): 300 after clearing 0x7E (step 2)
      * and after finding 0x9C (step 7) */
-    { 0x8012535Cu, 0x2403012Cu, 0x801255F8u, 0x2403012Cu, 0, 2, 300 },
+    { 0x8012535Cu, 0x2403012Cu, 0x801255F8u, 0x2403012Cu, 0, 2, 300, -1 },
     /* ... and 60 at step 5, after the 10,000 Year Old Key is given */
-    { 0x8012535Cu, 0x2403012Cu, 0x801255F8u, 0x2403012Cu, 0, 5, 60 },
-    { 0x8012535Cu, 0x2403012Cu, 0x801255F8u, 0x2403012Cu, 0, 7, 300 },
+    { 0x8012535Cu, 0x2403012Cu, 0x801255F8u, 0x2403012Cu, 0, 5, 60, -1 },
+    { 0x8012535Cu, 0x2403012Cu, 0x801255F8u, 0x2403012Cu, 0, 7, 300, -1 },
     /* Mermaid (area 8, Seashell Necklace): 300 after clearing 0x70 (step 4)
      * and after finding 0x99 (step 6) */
-    { 0x801276DCu, 0x2403012Cu, 0x801277A4u, 0x2403012Cu, 0, 4, 300 },
-    { 0x801276DCu, 0x2403012Cu, 0x801277A4u, 0x2403012Cu, 0, 6, 300 },
+    { 0x801276DCu, 0x2403012Cu, 0x801277A4u, 0x2403012Cu, 0, 4, 300, -1 },
+    { 0x801276DCu, 0x2403012Cu, 0x801277A4u, 0x2403012Cu, 0, 6, 300, -1 },
+    /* Lumberjack Factory (area 11) / Y-Crossing (area 18, same overlay):
+     * NPC 32/01 mode 1 finds I Need a Tear Bottle (0x41), 32/02 mode 7
+     * finds What's Under the Forest? (0x4F), 32/00 mode 3 clears Food for
+     * Fuel (0x68); each then waits 360 at step 3 */
+    { 0x801170E0u, 0x24030168u, 0x801170C4u, 0x24040041u /* addiu a0,zero,0x41 */, 1, 3, 360, 1 },
+    { 0x80118268u, 0x24030168u, 0x80118254u, 0x2404004Fu /* addiu a0,zero,0x4F */, 2, 3, 360, 7 },
+    { 0x80116CD0u, 0x24030168u, 0x80116CC0u, 0x24040068u /* addiu a0,zero,0x68 */, 0, 3, 360, 3 },
 };
 #define NPC_TYPE 0x32u
 
@@ -1919,7 +1927,8 @@ static void npc_event_waits(void) {
             if (!actor_live(o) || psx_mod_read_byte(o + 1) != 1 ||
                 psx_mod_read_byte(o + 2) != NPC_TYPE ||
                 (n->subtype >= 0 && psx_mod_read_byte(o + 3) != (uint8_t)n->subtype) ||
-                psx_mod_read_byte(o + 6) != n->step)
+                psx_mod_read_byte(o + 6) != n->step ||
+                (n->mode >= 0 && psx_mod_read_byte(o + 5) != (uint8_t)n->mode))
                 continue;
             int16_t t = (int16_t)psx_mod_read_half(o + 0x20);
             if (t > 1 && t <= n->longest)

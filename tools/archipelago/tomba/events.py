@@ -110,6 +110,10 @@ class EventHandler:
             Events.THE_1000_YEAR_OLD_MAN,
             Regions.BACCUS_VILLAGE,
             started_rule=HasCleared(Events.A_DRINK_FOR_GROWNUPS),
+            # He clears it with the eggs (the client stops the first talk
+            # through the fire from clearing it, tomba_yom_fire.c)
+            cleared_rule=HasCleared(Events.BREAK_THE_MAGIC_EGG),
+            related_regions=[Sections.THOUSAND_YEAR_OLD_MANS_ROOM.name],
         ),
         EventData(
             0x0C,

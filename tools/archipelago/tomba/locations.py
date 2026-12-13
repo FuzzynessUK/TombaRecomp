@@ -187,7 +187,7 @@ class LocationHandler:
             at=Bitmask(0x09BCFC, 0x02),
         ),
         # Forest of all Beginnings
-        ItemLocData(
+        ChestLocData(
             Locations.VITALITY_INCREASE,
             Sections.FOREST_OF_ALL_BEGINNING_PART_1.name,
             Items.MAX_VITALITY_1,
@@ -546,7 +546,7 @@ class LocationHandler:
             rule=Has(Items.HUNDRED_YEAR_OLD_KEY),
             at=Bitmask(0x09BE1C, 0x01),
         ),
-        ChestLocData(
+        ItemLocData(
             "1Up",
             Sections.MUSHROOM_FOREST.name,
             Items.ONE_UP,
@@ -652,14 +652,14 @@ class LocationHandler:
             rule=Has(Items.MILLION_YEAR_OLD_KEY) & (Rules.CAN_GRAPPLE | Has(Items.FUNKY_PARASOL)),
             at=Bitmask(0x09BD1F, 0x04),
         ),
-        ChestLocData(
+        ItemLocData(
             "Charity Entrance Left",
             Regions.CHARITY_SQUARE,
             Items.CHARITY_WINGS,
             Sections.CHARITY_SQUARE,
             at=Bitmask(0x09BD20, 0x10),
         ),
-        ChestLocData(
+        ItemLocData(
             "Charity Entrance Right",
             Regions.CHARITY_SQUARE,
             Items.CHARITY_WINGS,
@@ -1639,7 +1639,7 @@ class LocationHandler:
             rule=HasCleared(Events.WHATS_UNDERWATER) & Has(Items.MILLION_YEAR_OLD_KEY),
             at=Bitmask(0x09BE42, 0x02),
         ),
-        ItemLocData(
+        ChestLocData(
             "On Top of Water",
             Regions.TRICK_VILLAGE,
             Items.SEASHELL_NECKLACE,
