@@ -1910,6 +1910,12 @@ static const NpcWait k_npc_waits[] = {
     { 0x801170E0u, 0x24030168u, 0x801170C4u, 0x24040041u /* addiu a0,zero,0x41 */, 1, 3, 360, 1 },
     { 0x80118268u, 0x24030168u, 0x80118254u, 0x2404004Fu /* addiu a0,zero,0x4F */, 2, 3, 360, 7 },
     { 0x80116CD0u, 0x24030168u, 0x80116CC0u, 0x24040068u /* addiu a0,zero,0x68 */, 0, 3, 360, 3 },
+    /* Phoenix Mountain (area 3) Masakarian NPC (handler 80129EAC): finding
+     * What's a Funga? (0x24, 8012A214) and clearing it with the drum
+     * (8012A38C) both go to step 120, which sets +0x20 = 200 and step 121;
+     * 121 counts down, then 122 frees Tomba */
+    { 0x8012A518u, 0x240200C8u /* addiu v0,zero,200 */, 0x8012A520u, 0x24020079u /* addiu v0,zero,121 */,
+      -1, 121, 200, -1 },
 };
 #define NPC_TYPE 0x32u
 
