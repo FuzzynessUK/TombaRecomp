@@ -1943,6 +1943,53 @@ static void npc_event_waits(void) {
     }
 }
 
+/* ---- Food for Fuel (area 11): the driver leaving ----
+ * After the clear, the lumberjack NPC (32/00, mode 3) waits for the pig cart
+ * (six 1B parts; the lead part runs the scene) to roll in (var 8009C3EA = 1),
+ * jumps on (step 7), sets the var to 4 and drives off: step 8 moves him
+ * -0x18000 a frame for 60 frames (the lead part counts the same 60 in its
+ * mode 5 and every part moves with him while the var is 4), then step 9 frees
+ * Tomba. Here the drive is done at once: each mover gets the rest of its
+ * distance and the timers are left at 1, so they are off screen next frame. */
+#define FOOD_DRIVE_CODE 0x80116EB8u
+#define FOOD_DRIVE_INSTRUCTION 0xA022C3EAu   /* sb v0,0xC3EA(at): var = 4 */
+#define FOOD_JUMP_CODE 0x80116E68u
+#define FOOD_JUMP_INSTRUCTION 0x2402FD80u    /* addiu v0,zero,-640 */
+#define FOOD_CART_CODE 0x80115938u
+#define FOOD_CART_INSTRUCTION 0xA602007Cu    /* sh v0,0x7C(s0) */
+#define FOOD_SCENE_VAR 0x8009C3EAu
+#define FOOD_DRIVE_STEP 8u
+#define FOOD_DRIVE_SPEED 0x18000
+#define FOOD_CART_TYPE 0x1Bu
+
+static void food_for_fuel_drive(void) {
+    if (!psx_mod_game_started() || psx_mod_read_byte(FOOD_SCENE_VAR) != 4 ||
+        psx_mod_read_word(FOOD_DRIVE_CODE) != FOOD_DRIVE_INSTRUCTION ||
+        psx_mod_read_word(FOOD_JUMP_CODE) != FOOD_JUMP_INSTRUCTION ||
+        psx_mod_read_word(FOOD_CART_CODE) != FOOD_CART_INSTRUCTION)
+        return;
+    uint32_t npc = 0;
+    for (uint32_t o = 0x800A5970u; o < OBJECT_POOL_HI; o += 0xD4)
+        if (actor_live(o) && psx_mod_read_byte(o + 1) == 1 && psx_mod_read_byte(o + 2) == NPC_TYPE &&
+            psx_mod_read_byte(o + 3) == 0 && psx_mod_read_byte(o + 5) == 3 &&
+            psx_mod_read_byte(o + 6) == FOOD_DRIVE_STEP) { npc = o; break; }
+    if (!npc) return;
+    int16_t t = (int16_t)psx_mod_read_half(npc + 0x20);
+    if (t <= 1 || t > 60) return;
+    int32_t k = t - 1, shift = -FOOD_DRIVE_SPEED * k;
+    psx_mod_write_word(npc + 0x10, psx_mod_read_word(npc + 0x10) + (uint32_t)shift);
+    psx_mod_write_half(npc + 0x20, 1);
+    for (uint32_t o = 0x800A5970u; o < OBJECT_POOL_HI; o += 0xD4) {
+        if (!actor_live(o) || psx_mod_read_byte(o + 1) != 1 || psx_mod_read_byte(o + 2) != FOOD_CART_TYPE)
+            continue;
+        psx_mod_write_word(o + 0x10, psx_mod_read_word(o + 0x10) + (uint32_t)shift);
+        if (psx_mod_read_byte(o + 5) == 5) { /* the lead part's own count */
+            int16_t c = (int16_t)psx_mod_read_half(o + 0x20);
+            if (c > 1) psx_mod_write_half(o + 0x20, (uint16_t)(c - k > 1 ? c - k : 1));
+        }
+    }
+}
+
 /* ---- Swimming lesson (area 10) ----
  * Giving the monkey the Banana Juice sets var 0x1D4 to 3; jumping into the
  * river then starts the lesson in river section 1 (var -> 4, ~630 frames
@@ -2602,6 +2649,7 @@ static void vblank(void) {
         master_of_skies_flight();
         swimming_monkey();
         npc_event_waits();
+        food_for_fuel_drive();
         skip_swim_lesson();
         entry_scrolls();
         scene_controllers();
