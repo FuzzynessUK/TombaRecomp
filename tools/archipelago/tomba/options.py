@@ -52,7 +52,7 @@ class StatusAlteration(Toggle):
     display_name = "Random status alteration ?"
 
 
-class FastMotocrossRetry(Toggle):
+class FastMotocrossRetry(DefaultOnToggle):
     """
     Toggle to warp back to the Motcross start after leaving the Mermaid Beach
     If disabled, player will be warped to the start of the Masakari Jungle
@@ -72,7 +72,7 @@ class EntranceRandomization(Toggle):
     display_name = "Entrance randomization enabled ?"
 
 
-class GodMode(Toggle):
+class GodMode(DefaultOnToggle):
     """
     Toggle this if you want to never run out of lifes
     """
@@ -137,10 +137,10 @@ class ChicksRequired(Range):
 
     range_start = 0
     range_end = 4
-    default = 4
+    default = 0
 
 
-class LeafButterfliesRandomized(DefaultOnToggle):
+class LeafButterfliesRandomized(Toggle):
     """
     Whether catching each of the 29 Leaf Butterflies (Forest of 100 Flowers and
     Masakari Jungle) is a check.
@@ -164,7 +164,7 @@ class LeafButterfliesRequired(Range):
 
     range_start = 0
     range_end = 29
-    default = 29
+    default = 1
 
 
 class LeafButterflySpawnChance(Choice):
@@ -182,7 +182,7 @@ class LeafButterflySpawnChance(Choice):
     option_half = 2
     option_always = 3
 
-    default = 0
+    default = 2
 
 
 class BunkFlowersRequired(Range):
@@ -196,7 +196,7 @@ class BunkFlowersRequired(Range):
 
     range_start = 0
     range_end = 5
-    default = 5
+    default = 1
 
 
 class ChickRandomized(DefaultOnToggle):
@@ -235,7 +235,7 @@ class OpenWorld(Choice):
     option_off = 0
     option_open = 1
 
-    default = 0
+    default = 1
 
 
 class OpenWorldExceptions(OptionSet):
@@ -279,7 +279,7 @@ class OpenWorldExceptions(OptionSet):
     default = frozenset()
 
 
-class StartWithBaron(Toggle):
+class StartWithBaron(DefaultOnToggle):
     """
     Recommended. Lets you warp at any time.
     Start the game with Baron, so you can fly to any place you have been from the start.
@@ -304,7 +304,7 @@ class StartWithParasol(Toggle):
     display_name = "Start with Parasol"
 
 
-class WarpIndoors(Toggle):
+class WarpIndoors(DefaultOnToggle):
     """
     Charity Wings and Baron can be used inside buildings too (the Haunted Mansion's rooms,
     the Underground Prison). Still not in the pig (boss) rooms.
