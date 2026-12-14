@@ -1,0 +1,347 @@
+﻿# Q. What is this file?
+# A. This file contains options which allow you to configure your multiworld experience while allowing
+#    others to play how they want as well.
+#
+# Q. How do I use it?
+# A. The options in this file are weighted. This means the higher number you assign to a value, the
+#    more chances you have for that option to be chosen. For example, an option like this:
+#
+#    map_shuffle:
+#      on: 5
+#      off: 15
+#
+#    Means you have 5 chances for map shuffle to occur, and 15 chances for map shuffle to be turned
+#    off.
+#
+# Q. I've never seen a file like this before. What characters am I allowed to use?
+# A. This is a .yaml file. You are allowed to use most characters.
+#    To test if your yaml is valid or not, you can use this website:
+#        http://www.yamllint.com/
+#    You can also verify that your Archipelago options are valid at this site:
+#        https://archipelago.gg/check
+
+# Your name in-game, limited to 16 characters.
+#     {player} will be replaced with the player's slot number.
+#     {PLAYER} will be replaced with the player's slot number, if that slot number is greater than 1.
+#     {number} will be replaced with the counter value of the name.
+#     {NUMBER} will be replaced with the counter value of the name, if the counter value is greater than 1.
+name: Tomba
+
+# Used to describe your yaml. Useful if you have multiple files.
+description: Recommended Tomba! settings for TombaRecomp
+
+game: Tomba!
+requires:
+  version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
+  game:
+    Tomba!: 1.6.1 # Version of the world required for this yaml to work as expected.
+
+Tomba!:
+  ################
+  # Game Options #
+  ################
+  progression_balancing:
+    # ==== Tomba! Recompiled: it is advised to open Mods and Enable ====
+    # - Check Tracker
+    # - Fast Tomba
+    # - Hold X to Skip Text
+    # - Low Input Latency
+    # - Warp Anywhere
+    # - Seamless Loading
+    # ===================================================================
+    # 
+    # A system that can move progression earlier, to try and prevent the player from getting stuck and bored early.
+    # 
+    # A lower setting means more getting stuck. A higher setting means less getting stuck.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 99
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-99: 0 # random value between 0 and 99
+    disabled: 0 # equivalent to 0
+    normal: 50 # equivalent to 50
+    extreme: 0 # equivalent to 99
+
+  accessibility:
+    # Set rules for reachability of your items/locations.
+    # 
+    # **Full:** ensure everything can be reached and acquired.
+    # 
+    # **Minimal:** ensure what is needed to reach your goal can be acquired.
+    full: 50
+    minimal: 0
+
+  bell_warp:
+    # Allow sequence break using the bells.
+    'false': 50
+    'true': 0
+
+  keep_blackjack:
+    # Toggle if the player starts with a starting weapon
+    'false': 50
+    'true': 0
+
+  chick_randomized:
+    # Toggle wether or not the Chick should be randomized.
+    # Enabling this means you can get blocked and have to wait until all the Chick are found in the multiworld
+    'false': 0
+    'true': 50
+
+  furious_tornado_randomized:
+    # Toggle wether or not the Furious Tornado should be randomized.
+    # Enabling this means you can get blocked and have to wait until the tornado is found in the multiworld
+    'false': 0
+    'true': 50
+
+  optional_randomized:
+    # Toggle if the optional items like Pipe and Broken Vase,
+    # which are not required to complete their respective events, should be randomized too
+    # If this is on: Picking the item in the world will give a randomized item
+    # If this is off: Picking the item in the world will give the original item (Pipe or Broken Vase in this example)
+    'false': 0
+    'true': 50
+
+  bonus_chests_randomized:
+    # Toggle if chests containing AP Crystals or Apples, should give a random item too.
+    # If this is on: Picking the AP Crystals/Apples from these chests will also give a randomized item too
+    # If this is off: Picking the AP Crystals/Apples from these chests will NOT give a randomized item too.
+    'false': 0
+    'true': 50
+
+  cleared_event_rewards:
+    # Toggle if event cleared should count as a location check or not
+    # If on: You will get random rewards when clearing event
+    # If off: Clearing events will give you nothing
+    'false': 0
+    'true': 50
+
+  chick_amount:
+    # Allows to control how many chick will be available
+    # This is usefull to prevent being stuck in the first area early.
+    # You only require 4 of those so a higher number means you're more likely
+    # to be able to pass the count check early.
+    # Note: This is not used if chick are not randomized
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 4
+    # Maximum value is 50
+    4: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-4-50: 0 # random value between 4 and 50
+
+  chicks_required:
+    # How many Chicks the 100 Year Old Man needs (Inside the Kokka Eggs).
+    # 0 = none at all. The Chicks are still in the item pool, as junk items.
+    # With Open World on this is always 0.
+    # Needs the Tomba Recomp client (it changes the count the game checks).
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 4
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-4: 0 # random value between 0 and 4
+
+  leaf_butterflies_randomized:
+    # Whether catching each of the 29 Leaf Butterflies (Forest of 100 Flowers and
+    # Masakari Jungle) is a check.
+    # If this is off: catching them is not a check and gives nothing; the Leaf
+    # Butterflies the Charity Square hand-in needs (Leaf Butterflies Required)
+    # are in the item pool instead.
+    # Needs the Tomba Recomp client.
+    'false': 50
+    'true': 0
+
+  leaf_butterflies_required:
+    # How many Leaf Butterflies the caged-butterfly hand-in at Charity Square
+    # needs (Leaf Butterflies), 0 to 29. 0: the hand-in needs none.
+    # Needs the Tomba Recomp client (in Charity Square it makes up the rest).
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 29
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-29: 0 # random value between 0 and 29
+
+  leaf_butterfly_spawn_chance:
+    # How often a Leaf Butterfly appears where one can (Forest of 100 Flowers:
+    # 1 in 16 in the normal game; Masakari Jungle: 1 in 4).
+    # vanilla: as in the normal game. quarter: 1 in 4. half: 1 in 2. always: every time.
+    # Needs the Tomba Recomp client.
+    vanilla: 0
+    quarter: 0
+    half: 50
+    always: 0
+
+  bunk_flowers_required:
+    # How many Bunk Flowers the Phoenix needs (The Master of the Skies, The Phoenix's
+    # Favorite). 0 = none at all. Five Bunk Flowers are still in the item pool.
+    # Needs the Tomba Recomp client (it changes the count the game checks).
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 5
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-5: 0 # random value between 0 and 5
+
+  status_alteration:
+    # Toggle if the player can receive status alteration as a handicap
+    'false': 50
+    'true': 0
+
+  deathlink:
+    # Toggle to synchronize death across the multi world
+    'false': 50
+    'true': 0
+
+  god_mode:
+    # Toggle this if you want to never run out of lifes
+    'false': 0
+    'true': 50
+
+  entrance_randomization:
+    # WARNING: THIS IS HIGHLY EXPERIMENTAL, IT WILL BREAK YOUR GAME
+    # Toggle if the door should be randomized too
+    # WARNING: THIS IS HIGHLY EXPERIMENTAL, IT WILL BREAK YOUR GAME
+    'false': 50
+    'true': 0
+
+  fast_motocross_retry:
+    # Toggle to warp back to the Motcross start after leaving the Mermaid Beach
+    # If disabled, player will be warped to the start of the Masakari Jungle
+    # This setting is ignored if entrance randomization is enabled
+    'false': 0
+    'true': 50
+
+  start_with_baron:
+    # Recommended. Lets you warp at any time.
+    # Start the game with Baron, so you can fly to any place you have been from the start.
+    # With the Tomba Recomp client Baron flies right away (the game normally waits until
+    # A Drink for Grownups and Road to Baccus Lake are cleared).
+    # The three checks for showing items to the man after saving Baron
+    # (Delicious Knowledge Fruit, Seaweed for Your Health, Baron's Strength) stay checks,
+    # and the Baron location gives a random item instead of Baron.
+    # Charity Wings are then useless: none are put in the item pool, junk items take their place.
+    'false': 0
+    'true': 50
+
+  start_with_parasol:
+    # Start the game with the Funky Parasol. It is needed (in logic) for the Lava Caves'
+    # chests and Bunk Flowers and the floating chests, which are hard without it.
+    # Its own location (Give back the Pants) then gives a random item instead.
+    'false': 50
+    'true': 0
+
+  warp_indoors:
+    # Charity Wings and Baron can be used inside buildings too (the Haunted Mansion's rooms,
+    # the Underground Prison). Still not in the pig (boss) rooms.
+    # Needs the Tomba Recomp client (the same as its Warp Anywhere mod).
+    'false': 0
+    'true': 50
+
+  archipelago_sprites:
+    # Item pickups and chest contents in the world show what they really hold: a Tomba item's
+    # own icon, or the Archipelago logo for an item from another game.
+    # Needs the Tomba Recomp client (other clients ignore it).
+    'false': 0
+    'true': 50
+
+  open_world:
+    # RECOMMENDED: open. A Metroidvania-style seed, and no waiting stuck in the
+    # first areas at the start for other players to send your items.
+    # Open the world up: story-order gates are opened so that only items and
+    # abilities gate progress.
+    # off: the normal game.
+    # open: every gate the game client knows how to open is open from the start
+    # (see Open World Exceptions for the list), except the ones you keep.
+    # Needs the Tomba Recomp client (it opens the gates in game).
+    # With open on, the 100 Year Old Man needs no Chicks (Chicks Required is 0, the
+    # Chicks are junk items), and the Furious Tornado is not in the game when the
+    # fog is open (the Mailbox gives a random item).
+    'off': 0
+    open: 50
+
+  open_world_exceptions:
+    # Open world gates to keep closed (they stay as in the normal game).
+    # Only used when Open World is on.
+    # "Swimming": start able to swim (I Can't Swim... cleared at the start).
+    # Diving still needs the Mermaid's Necklace.
+    # "Dashing Pants": start with the Dashing Pants, worn.
+    # "Key to Ol' Pond": start with the Key to Ol' Pond (the door on the right of Ol' Pond).
+    # "Miner's Hat": start with the Miner's Hat (lights the dark areas).
+    # "Fog": the wind wall between the Village and the Forest of All Beginnings
+    # is gone (Clear the Fog cleared at the start).
+    # "Haunted Mansion": the Haunted Mansion's doors are open and Baron can fly
+    # (A Drink for Grownups and Road to Baccus Lake cleared at the start).
+    # "Lava Caves Fire": the fire in the Lava Caves is gone (The Fire Pig Bag cleared
+    # at the start). The Green pig is still there: his door in the Laughing Room
+    # appears with the Green Evil Pig Bag, and catching him clears Lava Caves.
+    # "Elevator": the Watch Tower's elevator to the Underground Maze has power (The
+    # Civilization Machine cleared at the start); the door you bomb still needs a Bomb.
+    # "Boarded Doors": the boarded doors of the Forest of 100 Flowers to Wobbly
+    # Wharf and the Watch Tower are open, and the post in front of the spade door
+    # is gone (Save the Dwarves started at the start).
+    # "Dwarf Guards": the dwarves blocking Wobbly Wharf's stairs and the Watch
+    # Tower's doors step aside (To Phoenix Mountain started at the start).
+    # "Y-Crossing Doors": Y-Crossing's doors to the Lumberjack Factory and the
+    # Iron Castle are open (We Need Power started at the start); the door you
+    # bomb still needs a Bomb.
+    # "Jungle Monkey": the monkey in the Masakari Jungle has had his drink (A Refreshing
+    # Drink cleared at the start), so the Clock Tower man's Mixer is not needed; the Mixer
+    # is sent at the start and only holds a junk item.
+    # "Animal Dash": Tomba can dash from the start. A Hungry Monkey is not cleared: he still
+    # wants Bananas, and giving them clears the event as usual.
+    # A cleared event's check is not in the pool; a started event's check stays.
+    []
+
+  ###########################
+  # Item & Location Options #
+  ###########################
+  local_items:
+    # Forces these items to be in their native world.
+    []
+
+  non_local_items:
+    # Forces these items to be outside their native world.
+    []
+
+  start_inventory:
+    # Start with the specified amount of these items. Example: "Bomb: 1"
+    {}
+
+  start_hints:
+    # Start with these item's locations prefilled into the ``!hint`` command.
+    []
+
+  start_location_hints:
+    # Start with these locations and their item prefilled into the ``!hint`` command.
+    []
+
+  exclude_locations:
+    # Prevent these locations from having an important item.
+    []
+
+  priority_locations:
+    # Prevent these locations from having an unimportant item.
+    []
+
+  item_links:
+    # Share part of your item pool with other players.
+    []
+
+  plando_items:
+    # Generic items plando.
+    []

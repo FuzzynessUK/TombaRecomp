@@ -9,6 +9,113 @@
 > accelerate this game's polish. More on the why at:
 > [Recomp + AI: 5 Months Later »](https://1379.tech/recomp-ai-5-months-later/)_
 
+## Archipelago edition (this fork)
+
+This fork adds [Archipelago](https://archipelago.gg) multiworld support to the
+USA build of Tomba!. The client is built into the game, so you do not need
+BizHawk, an emulator or a separate client program. These instructions are for
+the **Release download**. You do not need to build anything.
+
+### What you need
+
+- **Your own official copy of Tomba! (USA), SCUS-94236**, ripped as a
+  **.BIN + .CUE** pair (for example `Tomba! (USA).bin` and
+  `Tomba! (USA).cue`). The game is not included. European and Japanese discs,
+  ISO/CHD images, hacks and patched discs are not supported.
+- Windows 10 or 11, 64-bit.
+- [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) 0.6.7 or
+  newer, to generate seeds (or a host who generates for you).
+
+### Download
+
+From this fork's [Releases](https://github.com/FuzzynessUK/TombaRecomp/releases/latest),
+download:
+
+| File | What it is |
+| --- | --- |
+| `TombaRecomp-USA-Archipelago-Windows.zip` | The game, with the Archipelago client and all the mods below |
+| `tomba.apworld` | The Tomba! world for Archipelago (Tomba Recomp version) |
+| `Tomba!.yaml` | The recommended player settings |
+
+The apworld and YAML are also in this repository at
+[`tools/archipelago/`](tools/archipelago/).
+
+### Setup
+
+1. Extract the ZIP to its own folder (for example `C:\Games\TombaRecomp`).
+   Keep every file together.
+2. Run `TombaRecomp.exe`. When asked, select your `Tomba! (USA).cue`. The `.bin`
+   must be in the same folder as the `.cue`.
+3. Open **Mods** and set them as in [Recommended mods](#recommended-mods).
+4. Install the apworld: double-click `tomba.apworld`, or copy it into
+   Archipelago's `custom_worlds` folder.
+5. Put the YAML in Archipelago's `Players` folder. Change `name:` to your slot
+   name first. Then generate the seed (or send the YAML to your host).
+6. In the launcher, press **Archipelago** and enter the server (for example
+   `archipelago.gg:12345`), your slot name and the password, if any. Then press
+   **Launch**.
+
+Items arrive and checks are sent while you play. Saves are in `saves/` inside
+the game folder.
+
+### Recommended mods
+
+Set these in the launcher's **Mods** page:
+
+| Mod | Setting | Why |
+| --- | --- | --- |
+| **Archipelago** | On | Required: the multiworld client. |
+| **Check Tracker** | On | A window listing every event, chest and item by area, coloured by whether you can reach it. **F2** shows or hides it; **F4** opens its settings. |
+| **Fast Tomba** | On, with all options on, including **Fast cutscenes** | Cuts the waiting out of event scenes and NPC talks. |
+| **Hold X to Skip Text** | On | Text appears at once; hold Cross to turn pages. |
+| **Warp Anywhere** | On | Charity Wings and Baron work inside buildings too. Pig boss rooms stay closed. |
+| **Hybrid Controller** | On | Switches between D-pad and analog movement automatically. |
+| **Low Input Latency** | On | Fresher input. |
+| **Enhanced Audio**, **Audio Sync Fix**, **Seamless Loading** | On (the default) | |
+| **Widescreen**, **HD Texture Packs**, **Bezel Artwork** | Your choice | Visual only. |
+| **Skip FMVs** | Off | Optional. |
+| **Test Kit** (All Items, All Warp Spots) | **Off** | Debug cheats: these give you every item and break the randomizer. |
+| **Warp Menu**, **TCP Debug Server**, **Input Recording** | Off | Debugging only. Not needed for Archipelago. |
+
+### Recommended YAML
+
+[`tools/archipelago/Tomba!.yaml`](tools/archipelago/Tomba!.yaml) uses these
+settings (they are also the apworld's defaults).
+
+**Play with Open World on (`open_world: open`).** It turns Tomba! into a
+Metroidvania: the story gates are open from the start, so only the items and
+abilities you find decide where you can go. It also stops the common wait at
+the start of a seed, when the normal story order leaves you stuck in the first
+areas until someone else sends your items.
+
+
+| Option | Value |
+| --- | --- |
+| `open_world` | `open` (recommended): story gates are open, only items and abilities gate progress |
+| `start_with_baron` | `true` |
+| `warp_indoors` | `true` |
+| `archipelago_sprites` | `true`: pickups show the item they give |
+| `chick_randomized` / `chicks_required` | `true` / `0` |
+| `furious_tornado_randomized` | `true` |
+| `optional_randomized` / `bonus_chests_randomized` | `true` / `true` |
+| `cleared_event_rewards` | `true` |
+| `leaf_butterflies_randomized` / `leaf_butterflies_required` | `false` / `1` |
+| `leaf_butterfly_spawn_chance` | `half` |
+| `bunk_flowers_required` | `1` |
+| `god_mode` | `true`: no game over |
+| `fast_motocross_retry` | `true` |
+| `bell_warp`, `keep_blackjack`, `start_with_parasol`, `status_alteration`, `deathlink`, `entrance_randomization` | `false` |
+
+`entrance_randomization` is experimental and can break the game. Leave it off.
+
+### Credits
+
+The Tomba! apworld is by T4g1 and bosshunter. The recomp port, client and mods
+are by Fuzzyness. The recompilation itself is
+[mstan/TombaRecomp](https://github.com/mstan/TombaRecomp); everything below is
+the upstream README.
+
+
 Tomba! (USA, SCUS-94236) and Tombi! (Europe, SCES-01330 Rev 1 and
 SCES-01331 Rev 1) statically recompiled to three separate native PC executables with
 [PSXRecomp](https://github.com/mstan/psxrecomp).
