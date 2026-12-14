@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Pack tomba/ into tomba.apworld and install it into Archipelago's custom_worlds.
+# Pack tomba_recomp/ into tomba_recomp.apworld and install it into Archipelago's custom_worlds.
 #   perl build.pl            build + install (the installed copy is backed up once)
 #   perl build.pl --no-install
 #   perl build.pl --test     build + install + generate Players/Tomba!.yaml with --skip_output
@@ -19,10 +19,10 @@ find({ no_chdir => 1, wanted => sub {
     return if -d $_;
     return if m{/__pycache__/} || /\.pyc$/;
     push @files, $_;
-} }, 'tomba');
+} }, 'tomba_recomp');
 @files = sort @files;
 
-my $out = 'tomba.apworld';
+my $out = 'tomba_recomp.apworld';
 my $zip = IO::Compress::Zip->new($out, Name => $files[0], Method => ZIP_CM_DEFLATE)
     or die "zip: $ZipError";
 my $first = 1;
@@ -40,11 +40,17 @@ printf "built %s (%d files)\n", $out, scalar @files;
 
 exit 0 if grep { $_ eq '--no-install' } @ARGV;
 
-my $dest = "$AP/custom_worlds/tomba.apworld";
-my $bak  = "$AP/custom_worlds/tomba.apworld.before-tombaap";
+my $dest = "$AP/custom_worlds/tomba_recomp.apworld";
+my $bak  = "$AP/custom_worlds/tomba_recomp.apworld.before-tombaap";
 if (-e $dest && !-e $bak) {
     copy($dest, $bak) or die "backup: $!";
     print "backed up the installed apworld to $bak\n";
+}
+# The world used to ship as tomba.apworld: both register "Tomba!", so the old one has to go.
+my $old = "$AP/custom_worlds/tomba.apworld";
+if (-e $old) {
+    move($old, "$old.old") or die "move $old aside: $! (is Archipelago running?)\n";
+    print "moved the old $old to $old.old\n";
 }
 copy($out, $dest) or die "install: $! (is Archipelago running?)\n";
 print "installed to $dest\n";

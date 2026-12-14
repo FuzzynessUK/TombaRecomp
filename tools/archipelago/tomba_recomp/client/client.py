@@ -330,6 +330,6 @@ async def main(args: Namespace) -> None:
 
 
 if __name__ == "__main__":
-    from worlds.tomba.client.launch import launch_tomba_client
+    from worlds.tomba_recomp.client.launch import launch_tomba_client
 
     launch_tomba_client(*sys.argv[1:])

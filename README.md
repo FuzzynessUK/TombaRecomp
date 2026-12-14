@@ -34,7 +34,7 @@ download:
 | File | What it is |
 | --- | --- |
 | `TombaRecomp-USA-Archipelago-Windows.zip` | The game, with the Archipelago client and all the mods below |
-| `tomba.apworld` | The Tomba! world for Archipelago (Tomba Recomp version) |
+| `tomba_recomp.apworld` | The Tomba! world for Archipelago (Tomba Recomp version) |
 | `Tomba.yaml` | The recommended player settings (also inside the ZIP as `Tomba!.yaml`) |
 
 The apworld and YAML are also in this repository at
@@ -47,8 +47,10 @@ The apworld and YAML are also in this repository at
 2. Run `TombaRecomp.exe`. When asked, select your `Tomba! (USA).cue`. The `.bin`
    must be in the same folder as the `.cue`.
 3. Open **Mods** and set them as in [Recommended mods](#recommended-mods).
-4. Install the apworld: double-click `tomba.apworld`, or copy it into
-   Archipelago's `custom_worlds` folder.
+4. Install the apworld: double-click `tomba_recomp.apworld`, or copy it into
+   Archipelago's `custom_worlds` folder. If `custom_worlds` already has a
+   `tomba.apworld` (an earlier download, or the BizHawk version), delete it
+   first: both are the game "Tomba!", and Archipelago won't load two.
 5. Put the YAML in Archipelago's `Players` folder. Change `name:` to your slot
    name first. Then generate the seed (or send the YAML to your host).
 6. In the launcher, press **Archipelago** and enter the server (for example
