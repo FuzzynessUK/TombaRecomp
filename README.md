@@ -35,7 +35,7 @@ download:
 | --- | --- |
 | `TombaRecomp-USA-Archipelago-Windows.zip` | The game, with the Archipelago client and all the mods below |
 | `tomba.apworld` | The Tomba! world for Archipelago (Tomba Recomp version) |
-| `Tomba!.yaml` | The recommended player settings |
+| `Tomba.yaml` | The recommended player settings (also inside the ZIP as `Tomba!.yaml`) |
 
 The apworld and YAML are also in this repository at
 [`tools/archipelago/`](tools/archipelago/).
