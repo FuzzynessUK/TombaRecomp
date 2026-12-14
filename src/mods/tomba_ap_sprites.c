@@ -78,18 +78,72 @@ void tomba_ap_sprites_set(const uint32_t* addresses, const uint8_t* masks,
 
 void tomba_ap_sprites_enable(int enabled) { s_enabled = enabled; }
 
-static int find_show(uint32_t address, uint8_t mask, uint8_t id, uint16_t* show) {
-    unsigned n = s_n_sprites;
+/* The k-th sprite row for this flag (counting from 0, wrapping). */
+static int find_show(uint32_t address, uint8_t mask, uint8_t id, unsigned k, uint16_t* show) {
+    unsigned n = s_n_sprites, matches = 0;
+    int first = -1;
     for (unsigned i = 0; i < n; ++i)
         /* the apworld's ids from 0xA0 up (1Up FE, Max Vitality FF, Apple FD,
          * AP Crystal FC, Heal FB, Cry/Laugh FA) are its own, not the pickup's
          * (a 1Up is 0x10 in the game): those match on the flag alone */
         if (s_sprites[i].address == address && s_sprites[i].mask == mask &&
             (s_sprites[i].vanilla >= 0xA0 || s_sprites[i].vanilla == id)) {
-            *show = s_sprites[i].show;
-            return 1;
+            if (first < 0) first = (int)i;
+            ++matches;
+        }
+    if (first < 0) return 0;
+    k %= matches;
+    for (unsigned i = (unsigned)first; i < n; ++i)
+        if (s_sprites[i].address == address && s_sprites[i].mask == mask &&
+            (s_sprites[i].vanilla >= 0xA0 || s_sprites[i].vanilla == id)) {
+            if (k == 0) {
+                *show = s_sprites[i].show;
+                return 1;
+            }
+            --k;
         }
     return 0;
+}
+
+/* Chests with two or three checks (the apworld's "... 1" / "... 2" share
+ * one flag) drop that many pickups with the same flag, often the same item:
+ * each would find the first row. Every live pickup keeps the row it was
+ * given; a new one takes the next row of its flag (user, 2026-12-14). */
+#define MAX_ASSIGN 64
+typedef struct Assign {
+    uint32_t entity, address;
+    uint8_t mask, index, k;
+} Assign;
+static Assign s_assign[MAX_ASSIGN];
+static unsigned s_assign_n;
+
+static unsigned pickup_rank(uint32_t e, uint32_t address, uint8_t mask, uint8_t index) {
+    /* forget pickups that are gone (slot freed, or reused for another) */
+    unsigned w = 0;
+    for (unsigned i = 0; i < s_assign_n; ++i) {
+        const Assign* a = &s_assign[i];
+        if (psx_mod_read_byte(a->entity) == 0 || psx_mod_read_byte(a->entity + 0x6B) != a->index) continue;
+        s_assign[w++] = *a;
+    }
+    s_assign_n = w;
+    unsigned taken = 0; /* bit k: row k held by a live pickup of this flag */
+    for (unsigned i = 0; i < s_assign_n; ++i) {
+        Assign* a = &s_assign[i];
+        if (a->entity == e) {
+            if (a->address == address && a->mask == mask) return a->k;
+            a->address = address; /* the slot holds another pickup now */
+            a->mask = mask;
+            a->index = index;
+            a->k = 0;
+            return 0;
+        }
+        if (a->address == address && a->mask == mask && a->k < 32) taken |= 1u << a->k;
+    }
+    unsigned k = 0;
+    while (k < 31 && (taken & (1u << k))) ++k;
+    if (s_assign_n < MAX_ASSIGN)
+        s_assign[s_assign_n++] = (Assign){ e, address, mask, index, (uint8_t)k };
+    return k;
 }
 
 /* ---------------- the menu icons, from the disc ---------------- */
@@ -327,7 +381,9 @@ static void on_descriptor(struct CPUState* cpu, uint32_t pc) {
     uint8_t mask = (uint8_t)(1u << (bit & 7));
     uint32_t before = cpu->gpr[REG_S1], after = before;
     uint16_t show = 0xFFFF;
-    if (s_enabled && index != 0xFF && find_show(address, mask, id, &show) && guest_ready()) {
+    if (s_enabled && index != 0xFF && find_show(address, mask, id, 0, &show) &&
+        find_show(address, mask, id, pickup_rank(e, address, mask, index), &show) &&
+        guest_ready()) {
         int s = slot_for(cpu->gpr[29], show);
         if (s >= 0) {
             after = build((unsigned)s, before);
