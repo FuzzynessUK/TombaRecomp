@@ -1,3 +1,4 @@
+import os
 import asyncio
 from dataclasses import dataclass
 from PIL import Image
@@ -156,6 +157,7 @@ class WFM(WFMPopup):
             image = Image.new("RGBA", (glyph.width, glyph.height))
             image.putdata(glyph.pixel_tuples())
             image = image.resize((glyph.width * 40, glyph.height * 40), resample=Image.Resampling.NEAREST)
+            os.makedirs("worlds/tomba/client/debug/wfm", exist_ok=True)
             image.save(f"worlds/tomba/client/debug/wfm/dialog_glyph_{id:02}_0x{id:02X}.png")
 
         return glyph
@@ -255,6 +257,7 @@ class WFM(WFMPopup):
                         x += glyph.width
 
                 image = image.resize((width * 40, height * 40), resample=Image.Resampling.NEAREST)
+                os.makedirs("worlds/tomba/client/debug/wfm", exist_ok=True)
                 image.save(f"worlds/tomba/client/debug/wfm/dialog_{id:02}_0x{id:02X}.png")
 
         return dialog

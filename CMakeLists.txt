@@ -88,6 +88,8 @@ psxrecomp_add_game_runtime(psx-runtime
 
 # The regular Mods page owns independent recording/display choices.
 include("${PSXRECOMP_ROOT}/runtime/playtest_diagnostics.cmake")
+# Archipelago edition: Input Recording ships off (players can turn it on in Mods)
+set(PSX_DIAGNOSTICS_RECORDING_DEFAULT OFF)
 psxrecomp_add_playtest_diagnostics(psx-runtime
     GAME_ID "SCUS-94236" MOD_ID "tomba.diagnostics")
 
