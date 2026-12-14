@@ -962,13 +962,11 @@ def connect_regions(world: TombaWorld) -> None:
         rule=lambda state: state.can_reach_location(Started(Events.TO_PHOENIX_MOUNTAIN), world.player),
         related_events=[Events.TO_PHOENIX_MOUNTAIN],
     )
-    # Removed to prevent accessing Lava Caves from the top the first time
-    # connect(
-    #     Sections.CHARITY_SQUARE.name,
-    #     Sections.HIDDEN_VILLAGE.name,
-    #     rule=Has(Items.LEAF_BUTTERFLY, 29),
-    #     entrance_type=EntranceType.ONE_WAY,
-    # )
+    # Not a way in: the Leaf Butterflies hand-in at Charity Square takes Tomba to
+    # the Hidden Village once (the cage is gone after), so checks there that
+    # were not done on that visit would be lost. Only the Grapple / Grapplejack
+    # (from the Lava Caves) counts. The Golden Butterfly it gives is a Charity
+    # Square location (locations.py).
     connect(
         Sections.CHARITY_SQUARE.name,
         Sections.FLOWER_TOWER.name,
@@ -1066,10 +1064,12 @@ def connect_regions(world: TombaWorld) -> None:
         rule=lambda state: state.can_reach_location(Cleared(Events.BREAK_THE_RUSTY_DOOR), world.player),
         related_events=[Events.BREAK_THE_RUSTY_DOOR],
     )
+    # The climb up to the Hidden Village needs the Grapple or the Grapplejack
     connect(
         Sections.LAVA_CAVES.name,
         Sections.HIDDEN_VILLAGE.name,
         entrance_type=EntranceType.TWO_WAY,
+        rule=Rules.CAN_GRAPPLE,
     )
     connect(
         Sections.LAVA_CAVES.name,

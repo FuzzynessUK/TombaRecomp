@@ -25,6 +25,12 @@ def get_name(name: str, region: str):
     return f"{name} ({region})"
 
 
+def placed_in(location: "LocationData", region: str) -> "LocationData":
+    """The location in another region for the logic, its name unchanged."""
+    location.region = region
+    return location
+
+
 class LocationType(IntEnum):
     PICKUP = 0
     REWARD = 1
@@ -1583,12 +1589,18 @@ class LocationHandler:
             event=Events.TAKE_OUT,
             at=Bitmask(0x09C27B, 0x01),
         ),
-        ItemLocData(
-            "Golden Butterfly",
-            Regions.HIDDEN_VILLAGE,
-            Items.GOLDEN_LEAF_BUTTERFLY,
-            rule=Has(Items.LEAF_BUTTERFLY, 29),
-            event=Events.LEAF_BUTTERFLIES,
+        # Given by the Charity Square hand-in itself (which then takes Tomba to
+        # the Hidden Village once): placed in Charity Square for the logic, the
+        # name (and id) kept as they were
+        placed_in(
+            ItemLocData(
+                "Golden Butterfly",
+                Regions.HIDDEN_VILLAGE,
+                Items.GOLDEN_LEAF_BUTTERFLY,
+                rule=Has(Items.LEAF_BUTTERFLY, 29),
+                event=Events.LEAF_BUTTERFLIES,
+            ),
+            Sections.CHARITY_SQUARE.name,
         ),
         ItemLocData(
             "Hungry but not for Cheese 1",

@@ -1273,8 +1273,11 @@ struct Game {
     // 0x25 = 6), What Is This? once The Civilization Machine is cleared (its
     // apworld rule; the user's earlier state had both cleared).
     void repair_refinished_dwarves() {
-        if (get_event_state(E::A_LOST_CHILD) == STARTED && rd8(0x09C228) == 5 &&
-            rd8(0x09C230) == 3 && rd8(0x09C231) == 6) {
+        // Also when its check was already sent: 2026-12-13 the child's var
+        // 0x24 read 2, not 3, and talking to him softlocked.
+        if (get_event_state(E::A_LOST_CHILD) == STARTED &&
+            (is_cleared(E::A_LOST_CHILD) ||
+             (rd8(0x09C228) == 5 && rd8(0x09C230) >= 2 && rd8(0x09C230) <= 3 && rd8(0x09C231) == 6))) {
             log("A Lost Child: scene done but event reset, clearing it again");
             clear(E::A_LOST_CHILD);
             if (rd8(0x09C20C) == 6) wr8(0x09C20C, 7);
@@ -1300,7 +1303,14 @@ struct Game {
         log("Save the Dwarves: all dwarves rescued, finishing the event");
         if (get_event_state(E::BEGINNERS_DWARF_LANGUAGE) != CLEARED) clear(E::BEGINNERS_DWARF_LANGUAGE);
         clear(E::SAVE_THE_DWARVES);
-        if (rd8(0x09C20C) < 6) wr8(0x09C20C, 6);
+        // Village step 6 = the child still lost, 7 = back home. Finishing the
+        // dwarves again after A Lost Child must not put it back to 6: the game
+        // restarts A Lost Child and the child softlocks (user, 2026-12-13).
+        {
+            const bool child_home = get_event_state(E::A_LOST_CHILD) == CLEARED || is_cleared(E::A_LOST_CHILD);
+            const uint8_t step = child_home ? 7 : 6;
+            if (rd8(0x09C20C) < step) wr8(0x09C20C, step);
+        }
         if (rd8(0x09C213) < 4) wr8(0x09C213, 4);
         wr8(0x09C214, 2);
         if (rd8(0x09C243) == 0) wr8(0x09C243, 2);
@@ -1324,6 +1334,46 @@ struct Game {
         // (after a forget queued by the rusty door handler too; the We Need Power
         // handler clears it again if its check was already sent)
         if (get_event_state(E::LETS_RIDE_THE_RAFT) != STARTED) start(E::LETS_RIDE_THE_RAFT);
+    }
+
+    // The Elder's scene at the Phoenix Mountain entrance (area 3, first
+    // entry) finds A Stormy Pig Bag and then clears To Phoenix Mountain...
+    // When that scene is cut short, 0x1D is found but 0x1A stays started,
+    // and the scene never plays again (user, 2026-12-13). Finish it the
+    // same way the Elder would.
+    void finish_to_phoenix_mountain() {
+        if (rd8(A::EVENT_FLAGS + 0x1D) == UNDISCOVERED) return;
+        if (get_event_state(E::TO_PHOENIX_MOUNTAIN) == CLEARED) return;
+        log("To Phoenix Mountain...: Elder's scene already played, clearing it");
+        clear(E::TO_PHOENIX_MOUNTAIN);
+    }
+
+    // The Phoenix flies off for good with The Phoenix's Favorite. Done before
+    // Phoenix Mountain (the nest reached through the Lava Caves), the caller
+    // on top of Stormy Mountain still calls a Phoenix that never comes and
+    // Tomba stays locked (user, 2026-12-13). In the game's order Phoenix
+    // Mountain is cleared by then: clear it (its handler clears A Stormy Pig
+    // Bag and opens the Baccus door), and the caller gives his later talk.
+    void finish_phoenix_mountain() {
+        if (rd8(A::EVENT_FLAGS + 0xAB) != CLEARED) return;
+        if (get_event_state(E::PHOENIX_MOUNTAIN) == CLEARED) return;
+        log("Phoenix Mountain: the Phoenix has already flown off, clearing it");
+        clear(E::PHOENIX_MOUNTAIN);
+    }
+
+    // "The 1,000 Year Old Man?" (0x0B) is cleared by the old man with the eggs,
+    // or (tomba_yom_fire.c) when he hands over his key. With Break the Magic
+    // Egg already cleared another way (The Haunted Mansion beaten first, the
+    // client clears it then) and his key already held from Archipelago, he
+    // does neither and the event stays open for good (user, 2026-12-13). The
+    // apworld's rule is Break the Magic Egg cleared: clear it then.
+    void finish_the_1000_year_old_man() {
+        if (get_event_state(E::BREAK_THE_MAGIC_EGG) != CLEARED) return;
+        const uint8_t man = get_event_state(E::THE_1000_YEAR_OLD_MAN);
+        if (man == CLEARED) return;
+        if (man == UNDISCOVERED && get_event_state(E::A_DRINK_FOR_GROWNUPS) != CLEARED) return;
+        log("The 1,000 Year Old Man?: Break the Magic Egg already cleared, clearing it");
+        clear(E::THE_1000_YEAR_OLD_MAN);
     }
 
     // Checks the server never got. Two ways they went missing (user,
@@ -1368,6 +1418,9 @@ struct Game {
         (void)coming_from;
         repair_save_the_dwarves();
         finish_we_need_power();
+        finish_to_phoenix_mountain();
+        finish_phoenix_mountain();
+        finish_the_1000_year_old_man();
         resend_missing_checks();
         if (s == sec("CIVILIZATION_ROOM")) {
             on_haunted_mansion_irregular_entry();

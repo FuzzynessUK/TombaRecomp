@@ -190,9 +190,20 @@ void compute(GameView& v) {
                 if (r >= 0) v.reach[r] = 1;
             }
     // (not the events the client set when the game started: open world's
-    // gates, the entrance randomizer's forced events)
-    for (const EventRow& e : kEvents)
-        if (v.events[e.id] != 0 && !g_forced[e.id]) v.reach[e.region] = 1;
+    // gates, the entrance randomizer's forced events). Only regions that are
+    // a whole section: a region inside a section behind a rule (Underground
+    // Maze Inner, past The Thief's Door) can have its events found from the
+    // open part, so a found event there says nothing (user, 2026-12-13: The
+    // Blue Fortune Teller found, inner maze shown open without Thief's Wire).
+    // Cleared events only: many are found away from their region (Take Out,
+    // Hidden Village, found without the Grapple; user, 2026-12-13).
+    for (const EventRow& e : kEvents) {
+        if (v.events[e.id] != 0xFF || g_forced[e.id]) continue;
+        bool whole_section = false;
+        for (const SectionRegion& r : kSectionRegions)
+            if (r.region == e.region) { whole_section = true; break; }
+        if (whole_section) v.reach[e.region] = 1;
+    }
     uint16_t targets[sizeof kEdges / sizeof *kEdges];
     for (size_t i = 0; i < sizeof kEdges / sizeof *kEdges; ++i) targets[i] = edge_target(kEdges[i]);
     for (bool changed = true; changed;) {

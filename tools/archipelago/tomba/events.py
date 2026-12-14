@@ -330,7 +330,8 @@ class EventHandler:
             Regions.OLD_TREE_HILL,
             cleared_rule=HasStarted(Events.THE_5_GOLDEN_ITEMS),
         ),
-        EventData(0x3F, Events.THE_PUMPS_ROCK, Regions.OLD_TREE_HILL),
+        # Not possible without the Grapple or the Grapplejack
+        EventData(0x3F, Events.THE_PUMPS_ROCK, Regions.OLD_TREE_HILL, cleared_rule=Rules.CAN_GRAPPLE),
         EventData(0x40, Events.A_REFRESHING_DRINK, Sections.MASAKARI_JUNGLE.name, cleared_rule=Has(Items.BANANA_JUICE)),
         EventData(
             0x41,
