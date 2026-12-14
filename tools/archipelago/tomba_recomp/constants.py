@@ -1,6 +1,6 @@
 from enum import Enum, IntEnum
 
-GAME = "Tomba!"
+GAME = "Tomba! Recomp"
 
 
 class ReleaseType(Enum):

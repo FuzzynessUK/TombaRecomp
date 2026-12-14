@@ -42,7 +42,7 @@ download:
 | File | What it is |
 | --- | --- |
 | `TombaRecomp-USA-Archipelago-Windows.zip` | The game, with the Archipelago client and all the mods below |
-| `tomba_recomp.apworld` | The Tomba! world for Archipelago (Tomba Recomp version) |
+| `tomba_recomp.apworld` | The world for Archipelago: the game **Tomba! Recomp** |
 | `Tomba.yaml` | The recommended player settings (also inside the ZIP as `Tomba!.yaml`) |
 
 The apworld and YAML are also in this repository at
@@ -56,9 +56,14 @@ The apworld and YAML are also in this repository at
    must be in the same folder as the `.cue`.
 3. Open **Mods** and set them as in [Recommended mods](#recommended-mods).
 4. Install the apworld: double-click `tomba_recomp.apworld`, or copy it into
-   Archipelago's `custom_worlds` folder. If `custom_worlds` already has a
-   `tomba.apworld` (an earlier download, or the BizHawk version), delete it
-   first: both are the game "Tomba!", and Archipelago won't load two.
+   Archipelago's `custom_worlds` folder. Its game is called **Tomba! Recomp**,
+   so it installs alongside T4g1's BizHawk world (`tomba.apworld`, the game
+   "Tomba!"): keep that one if you also play Tomba! in BizHawk. A YAML for this
+   edition says `game: Tomba! Recomp`.
+
+   Rooms generated as "Tomba!" before this change still work: the game
+   connects as "Tomba! Recomp" first and, if the room refuses that, again as
+   "Tomba!".
 5. Make your YAML on the [options page](https://fuzzynessuk.github.io/TombaRecomp/),
    or use `Tomba.yaml` and change `name:` to your slot name. Put it in
    Archipelago's `Players` folder. Then generate the seed (or send the YAML to

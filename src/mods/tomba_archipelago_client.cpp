@@ -14,8 +14,17 @@
 
 namespace tombaap {
 namespace {
-    // Must match the apworld's game name exactly (tools/archipelago/tomba).
-    constexpr const char* game_name = "Tomba!";
+    // The apworld's game name (tools/archipelago/tomba_recomp/constants.py)
+    // first. It was "Tomba!" until ap-1.0.0's rename, the same name as T4g1's
+    // BizHawk world, so a room generated before then refuses the new name and
+    // the client tries again with the old one.
+    constexpr const char* game_names[] = { "Tomba! Recomp", "Tomba!" };
+    constexpr size_t game_name_count = sizeof(game_names) / sizeof(game_names[0]);
+
+    // The connection being made: the details and which game name is in use.
+    std::mutex attempt_mutex;
+    ConnectInfo attempt_info;       // guarded by attempt_mutex
+    size_t attempt_game = 0;        // guarded by attempt_mutex
     // The Archipelago version the apworld is built for. APCpp would otherwise
     // announce 0.5.1, which a newer server may refuse.
     AP_NetworkVersion ap_version{ 0, 6, 7 };
@@ -57,8 +66,11 @@ namespace {
     // thread may its message queue be touched.
     thread_local bool in_our_call = false;
     struct OurCall {
+        // Nested calls (connect runs disconnect) keep the flag set until the
+        // outermost one returns.
+        bool outer = in_our_call;
         OurCall() { in_our_call = true; }
-        ~OurCall() { in_our_call = false; }
+        ~OurCall() { in_our_call = outer; }
     };
 
     Event make_event(EventType type, int64_t id = 0, uint32_t index = 0, bool notify = false) {
@@ -233,11 +245,22 @@ void set_log(std::function<void(const std::string&)> f) {
     log_out = std::move(f);
 }
 
+static bool start(const ConnectInfo& info, const char* game_name);
+
 bool connect(const ConnectInfo& info) {
     OurCall guard;
     if (info.address.empty() || info.slot.empty()) {
         return false;
     }
+    std::lock_guard<std::mutex> lock{ attempt_mutex };
+    attempt_info = info;
+    attempt_game = 0;
+    return start(info, game_names[0]);
+}
+
+// Connects as `game_name`. attempt_mutex is held.
+static bool start(const ConnectInfo& info, const char* game_name) {
+    OurCall guard;
     disconnect();
     {
         std::lock_guard<std::mutex> lock{ queue_mutex };
@@ -301,7 +324,28 @@ Status status() {
     if (!AP_IsInit()) {
         return Status::Idle;
     }
-    switch (AP_GetConnectionStatus()) {
+    AP_ConnectionStatus s = AP_GetConnectionStatus();
+    if (s == AP_ConnectionStatus::ConnectionRefused && active) {
+        // A room generated before the rename knows the game as "Tomba!" and
+        // refuses "Tomba! Recomp" (InvalidGame). APCpp does not say why it
+        // was refused, so try each older name once; a wrong slot or password
+        // is then refused under every name and ends as Refused.
+        std::unique_lock<std::mutex> lock{ attempt_mutex, std::try_to_lock };
+        if (lock.owns_lock() && attempt_game + 1 < game_name_count) {
+            ++attempt_game;
+            log(std::string("Refused as \"") + game_names[attempt_game - 1] + "\": trying again as \""
+                + game_names[attempt_game] + "\" (a room generated before ap-1.0.0's rename).");
+            const ConnectInfo info = attempt_info;
+            if (start(info, game_names[attempt_game])) {
+                return Status::Disconnected;   // connecting again
+            }
+            return Status::Refused;
+        }
+        if (!lock.owns_lock()) {
+            return Status::Disconnected;       // another thread is trying again
+        }
+    }
+    switch (s) {
         case AP_ConnectionStatus::Connected:         return Status::Connected;
         case AP_ConnectionStatus::Authenticated:     return Status::Authenticated;
         case AP_ConnectionStatus::ConnectionRefused: return Status::Refused;

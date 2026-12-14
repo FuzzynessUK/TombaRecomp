@@ -30,13 +30,13 @@ name: Tomba
 # Used to describe your yaml. Useful if you have multiple files.
 description: Recommended Tomba! settings for TombaRecomp
 
-game: Tomba!
+game: Tomba! Recomp
 requires:
   version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
   game:
-    Tomba!: 1.6.1 # Version of the world required for this yaml to work as expected.
+    Tomba! Recomp: 1.6.1 # Version of the world required for this yaml to work as expected.
 
-Tomba!:
+Tomba! Recomp:
   ################
   # Game Options #
   ################

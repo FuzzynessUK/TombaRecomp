@@ -2145,6 +2145,9 @@ static void drain_events() {
 }
 
 void on_vblank() {
+    // Every frame, so a refusal is seen and a room generated as "Tomba!"
+    // (before the rename) gets its second try without anyone looking.
+    (void)tombaap::status();
     drain_events();
     if (!psx_mod_game_started()) return;
 

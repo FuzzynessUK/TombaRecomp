@@ -156,7 +156,8 @@
 </main>
 <footer>
   For tomba_recomp.apworld {{WORLD_VERSION}}. Put the saved file in Archipelago's Players folder, with
-  tomba_recomp.apworld in custom_worlds (and no old tomba.apworld there), and generate.
+  tomba_recomp.apworld in custom_worlds, and generate. The game is "Tomba! Recomp": T4g1's BizHawk
+  world ("Tomba!", tomba.apworld) can stay installed alongside it.
   Downloads and setup: <a href="https://github.com/FuzzynessUK/TombaRecomp/releases/latest">latest release</a>
   &middot; <a href="https://github.com/FuzzynessUK/TombaRecomp#archipelago-edition-this-fork">README</a>.<br>
   The Tomba! world is based on
@@ -169,7 +170,10 @@
 "use strict";
 const DATA = /*DATA*/null;
 const options = DATA.options;
-const GAME = "Tomba!";
+const GAME = DATA.game;
+// The world was the game "Tomba!" until the rename to "Tomba! Recomp" (T4g1's
+// BizHawk world keeps "Tomba!"): a YAML made for it still opens.
+const READ_SECTIONS = [GAME + ":", "Tomba!:"];
 
 // ---------------------------------------------------------------- the yaml
 
@@ -229,14 +233,14 @@ function defaults() {
   return v;
 }
 
-// Reads the options out of yaml lines. Only the "Tomba!:" section counts;
+// Reads the options out of yaml lines. Only the game's section counts;
 // anything not recognised is left at what `out` held.
 function readYaml(lines, out) {
   let inGame = false;
   for (let i = 0; i < lines.length; i++) {
     const line = stripComment(lines[i].replace(/\r$/, ""));
     if (!inGame && line.startsWith("name:")) { out.name = unquote(line.slice(5)); continue; }
-    if (line.length && line[0] !== " ") { inGame = trim(line) === GAME + ":"; continue; }
+    if (line.length && line[0] !== " ") { inGame = READ_SECTIONS.includes(trim(line)); continue; }
     if (!inGame || line.length < 3 || !line.startsWith("  ") || line[2] === " ") continue;
     const colon = line.indexOf(":");
     if (colon < 0) continue;
@@ -525,7 +529,7 @@ function openFile(file) {
     const v = defaults();
     readYaml(String(reader.result).split("\n"), v);
     if (v.found === 0) {
-      alert("That file has no \"Tomba!:\" options in it.");
+      alert("That file has no \"" + GAME + ":\" options in it.");
       return;
     }
     if (/\{/.test(v.name)) v.name = "";

@@ -19,6 +19,7 @@ ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 WORLD = os.path.join(HERE, "tomba_recomp")
 YAML = os.path.join(HERE, "Tomba!.yaml")
 PAGE = os.path.join(HERE, "options_page")
+GAME_NAME = __import__("json").load(open(os.path.join(WORLD, "archipelago.json"), encoding="utf-8"))["game"]
 MOD_DIRS = [
     os.path.join(ROOT, "mods", "preloaded", "packages"),
     os.path.join(ROOT, "psxrecomp", "mods", "builtin", "packages"),
@@ -106,7 +107,7 @@ def recommended(path):
     for raw in open(path, encoding="utf-8"):
         line = raw.rstrip("\r\n")
         if line and not line.startswith((" ", "#")):
-            in_game = line.strip() == "Tomba!:"
+            in_game = line.strip() == GAME_NAME + ":"
             continue
         if not in_game:
             continue
@@ -288,6 +289,7 @@ def main():
         "tail": tail_lines(),
         "worldVersion": manifest["world_version"],
         "apVersion": manifest["minimum_ap_version"],
+        "game": manifest["game"],
     }
     template = open(os.path.join(PAGE, "template.html"), encoding="utf-8").read()
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

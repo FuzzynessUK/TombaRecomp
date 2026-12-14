@@ -46,12 +46,6 @@ if (-e $dest && !-e $bak) {
     copy($dest, $bak) or die "backup: $!";
     print "backed up the installed apworld to $bak\n";
 }
-# The world used to ship as tomba.apworld: both register "Tomba!", so the old one has to go.
-my $old = "$AP/custom_worlds/tomba.apworld";
-if (-e $old) {
-    move($old, "$old.old") or die "move $old aside: $! (is Archipelago running?)\n";
-    print "moved the old $old to $old.old\n";
-}
 copy($out, $dest) or die "install: $! (is Archipelago running?)\n";
 print "installed to $dest\n";
 
