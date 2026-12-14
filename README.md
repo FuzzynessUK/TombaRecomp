@@ -16,6 +16,10 @@ USA build of Tomba!. The client is built into the game, so you do not need
 BizHawk, an emulator or a separate client program. These instructions are for
 the **Release download**. You do not need to build anything.
 
+The Archipelago world and the client logic are based on
+[T4g1's Tomba! Archipelago v1.6.1](https://github.com/T4g1/ArchipelagoTomba/releases/tag/v1.6.1)
+(T4g1 and bosshunter), the original BizHawk version. Thank you!
+
 ### What you need
 
 - **Your own official copy of Tomba! (USA), SCUS-94236**, ripped as a
@@ -112,10 +116,12 @@ areas until someone else sends your items.
 
 ### Credits
 
-The Tomba! apworld is by T4g1 and bosshunter. The recomp port, client and mods
-are by Fuzzyness. The recompilation itself is
-[mstan/TombaRecomp](https://github.com/mstan/TombaRecomp); everything below is
-the upstream README.
+The Tomba! apworld and the original Archipelago client are by T4g1 and
+bosshunter: [T4g1/ArchipelagoTomba](https://github.com/T4g1/ArchipelagoTomba).
+This edition is based on [v1.6.1](https://github.com/T4g1/ArchipelagoTomba/releases/tag/v1.6.1).
+The recomp port, the built-in client and the mods are by Fuzzyness. The
+recompilation itself is [mstan/TombaRecomp](https://github.com/mstan/TombaRecomp);
+everything below is the upstream README.
 
 
 Tomba! (USA, SCUS-94236) and Tombi! (Europe, SCES-01330 Rev 1 and
