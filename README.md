@@ -20,6 +20,10 @@ The Archipelago world and the client logic are based on
 [T4g1's Tomba! Archipelago v1.6.1](https://github.com/T4g1/ArchipelagoTomba/releases/tag/v1.6.1)
 (T4g1 and bosshunter), the original BizHawk version. Thank you!
 
+**[Options page](https://fuzzynessuk.github.io/TombaRecomp/)**: make your player
+YAML in the browser (hover over any option to see what it does), and see the
+recommended mods.
+
 ### What you need
 
 - **Your own official copy of Tomba! (USA), SCUS-94236**, ripped as a
@@ -55,8 +59,10 @@ The apworld and YAML are also in this repository at
    Archipelago's `custom_worlds` folder. If `custom_worlds` already has a
    `tomba.apworld` (an earlier download, or the BizHawk version), delete it
    first: both are the game "Tomba!", and Archipelago won't load two.
-5. Put the YAML in Archipelago's `Players` folder. Change `name:` to your slot
-   name first. Then generate the seed (or send the YAML to your host).
+5. Make your YAML on the [options page](https://fuzzynessuk.github.io/TombaRecomp/),
+   or use `Tomba.yaml` and change `name:` to your slot name. Put it in
+   Archipelago's `Players` folder. Then generate the seed (or send the YAML to
+   your host).
 6. In the launcher, press **Archipelago** and enter the server (for example
    `archipelago.gg:12345`), your slot name and the password, if any. Then press
    **Launch**.
@@ -66,7 +72,9 @@ the game folder.
 
 ### Recommended mods
 
-Set these in the launcher's **Mods** page:
+Set these in the launcher's **Mods** page. The
+[options page's Mods tab](https://fuzzynessuk.github.io/TombaRecomp/#mods) lists
+them too, with what each setting does.
 
 | Mod | Setting | Why |
 | --- | --- | --- |
