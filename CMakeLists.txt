@@ -105,9 +105,12 @@ set(TOMBA_APCPP_DIR "${CMAKE_BINARY_DIR}/APCpp")
 if(WIN32)
     set(TOMBA_APCPP_DLL "${TOMBA_APCPP_DIR}/libAPCpp.dll")
     set(TOMBA_APCPP_IMPLIB "${TOMBA_APCPP_DIR}/libAPCpp.dll.a")
+    set(TOMBA_APCPP_BYPRODUCTS "${TOMBA_APCPP_DLL}" "${TOMBA_APCPP_IMPLIB}")
 else()
+    # One file on Linux/macOS: listing it twice is a Ninja error
     set(TOMBA_APCPP_DLL "${TOMBA_APCPP_DIR}/libAPCpp${CMAKE_SHARED_LIBRARY_SUFFIX}")
     set(TOMBA_APCPP_IMPLIB "${TOMBA_APCPP_DLL}")
+    set(TOMBA_APCPP_BYPRODUCTS "${TOMBA_APCPP_DLL}")
 endif()
 ExternalProject_Add(tomba_apcpp
     SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/lib/APCpp"
@@ -128,7 +131,7 @@ ExternalProject_Add(tomba_apcpp
         "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--exclude-libs,ALL"
     BUILD_COMMAND ${CMAKE_COMMAND} --build "${TOMBA_APCPP_DIR}" --target APCpp
     INSTALL_COMMAND ""
-    BUILD_BYPRODUCTS "${TOMBA_APCPP_DLL}" "${TOMBA_APCPP_IMPLIB}")
+    BUILD_BYPRODUCTS ${TOMBA_APCPP_BYPRODUCTS})
 add_library(APCpp SHARED IMPORTED)
 set_target_properties(APCpp PROPERTIES
     IMPORTED_LOCATION "${TOMBA_APCPP_DLL}"
@@ -144,6 +147,10 @@ target_include_directories(psx-runtime PRIVATE
 add_custom_command(TARGET psx-runtime POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         $<TARGET_FILE:APCpp> $<TARGET_FILE_DIR:psx-runtime>)
+if(NOT WIN32)
+    # libAPCpp sits beside the executable there too
+    set_target_properties(psx-runtime PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+endif()
 
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(psx-runtime PRIVATE
