@@ -2036,21 +2036,29 @@ class LocationHandler:
             Sections.MOTOCROSS_COURSE,
             at=Bitmask(0x09BDBC, 0x20),
         ),
-        ItemLocData(
-            "Take Out 1",
-            Regions.HIDDEN_VILLAGE,
-            Items.CHEESE,
-            Sections.HIDDEN_VILLAGE,
-            rule=Has(Items.YANS_LUNCH_BOX) & HasStarted(Events.TAKE_OUT),
-            event=Events.TAKE_OUT,
+        # Yan's reward for his lunch, in the Haunted Mansion's Trap Room:
+        # placed there for the logic, the name (and id) kept as they were
+        placed_in(
+            ItemLocData(
+                "Take Out 1",
+                Regions.HIDDEN_VILLAGE,
+                Items.CHEESE,
+                Sections.TRAP_ROOM,
+                rule=Has(Items.YANS_LUNCH_BOX) & Has(Items.JEWEL_OF_FIRE) & HasStarted(Events.TAKE_OUT),
+                event=Events.TAKE_OUT,
+            ),
+            Sections.TRAP_ROOM.name,
         ),
-        ItemLocData(
-            "Take Out 2",
-            Regions.HIDDEN_VILLAGE,
-            Items.CHEESE,
-            Sections.HIDDEN_VILLAGE,
-            rule=Has(Items.YANS_LUNCH_BOX) & HasStarted(Events.TAKE_OUT),
-            event=Events.TAKE_OUT,
+        placed_in(
+            ItemLocData(
+                "Take Out 2",
+                Regions.HIDDEN_VILLAGE,
+                Items.CHEESE,
+                Sections.TRAP_ROOM,
+                rule=Has(Items.YANS_LUNCH_BOX) & Has(Items.JEWEL_OF_FIRE) & HasStarted(Events.TAKE_OUT),
+                event=Events.TAKE_OUT,
+            ),
+            Sections.TRAP_ROOM.name,
         ),
     ]
 

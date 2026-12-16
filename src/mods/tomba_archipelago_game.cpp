@@ -1151,7 +1151,9 @@ struct Game {
 
     void handle_event(const std::string& n) {
         if (n == E::HIDE_AND_GO_SEEK) {
-            clear(E::TAKE_OUT);   // softlocked once this one is cleared
+            // Take Out stays open: tomba_yan.c keeps Yan in the mansion's
+            // Trap Room while it is started and his Lunch Box is held, so
+            // the player hands it in
             check(L::FIND_MY_SON, R::HIDDEN_VILLAGE);
         } else if (n == E::TAKE_OUT) {
             // The other way round: once Take Out is done the hiding boy is

@@ -675,8 +675,13 @@ class EventHandler:
             related_regions=[Sections.OLD_TREE_HILL.name],
         ),
         EventData(
-            0x97, Events.TAKE_OUT, Sections.HIDDEN_VILLAGE.name, cleared_rule=Has(Items.YANS_LUNCH_BOX)
-        ),  # TODO: Fix this event
+            # Handed in to Yan in the Haunted Mansion's Trap Room (past its
+            # pigs: Jewel of Fire); the client keeps him there until then
+            0x97,
+            Events.TAKE_OUT,
+            Sections.TRAP_ROOM.name,
+            cleared_rule=Has(Items.YANS_LUNCH_BOX) & Has(Items.JEWEL_OF_FIRE),
+        ),
         # EventData(0x98, Events., Regions.), # Unused
         EventData(
             0x99,
