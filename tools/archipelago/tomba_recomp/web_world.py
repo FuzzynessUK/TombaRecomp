@@ -9,7 +9,7 @@ class APQuestWebWorld(WebWorld):
     theme = "grass"
 
     TUTORIAL_NAME = "Multiworld Setup Guide"
-    DESCRIPTION = "A guide to setting up Tomba! for MultiWorld."
+    DESCRIPTION = "A guide to setting up Tomba! Recomp (the Archipelago edition of the Tomba! recompilation) for MultiWorld."
 
     setup_en = Tutorial(
         TUTORIAL_NAME,
@@ -17,7 +17,7 @@ class APQuestWebWorld(WebWorld):
         "English",
         "setup_en.md",
         "setup/en",
-        ["T4g1", "bosshunter"],
+        ["FuzzynessUK"],
     )
 
     setup_fr = Tutorial(
@@ -26,9 +26,9 @@ class APQuestWebWorld(WebWorld):
         "French",
         "setup_fr.md",
         "setup/fr",
-        ["T4g1", "bosshunter"],
+        ["FuzzynessUK"],
     )
 
     tutorials = [setup_en, setup_fr]
 
-    bug_report_page = "https://github.com/T4g1/ArchipelagoTomba/issues"
+    bug_report_page = "https://github.com/FuzzynessUK/TombaRecomp/issues"

@@ -129,10 +129,12 @@ areas until someone else sends your items.
 
 ### Credits
 
-The Tomba! apworld and the original Archipelago client are by T4g1 and
+The original Tomba! apworld and Archipelago client, for BizHawk, are by T4g1 and
 bosshunter: [T4g1/ArchipelagoTomba](https://github.com/T4g1/ArchipelagoTomba).
-This edition is based on [v1.6.1](https://github.com/T4g1/ArchipelagoTomba/releases/tag/v1.6.1).
-The recomp port, the built-in client and the mods are by Fuzzyness. The
+This edition is based on their [v1.6.1](https://github.com/T4g1/ArchipelagoTomba/releases/tag/v1.6.1).
+Its apworld (`tomba_recomp`, the game "Tomba! Recomp") is a modified version by
+Fuzzyness, as are the recomp port, the built-in client and the mods. Please
+report problems with this edition here, not to T4g1 or bosshunter. The
 recompilation itself is [mstan/TombaRecomp](https://github.com/mstan/TombaRecomp);
 everything below is the upstream README.
 

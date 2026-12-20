@@ -1,4 +1,15 @@
-# Tomba! APWorld
+# Tomba! Recomp APWorld
+
+The Archipelago world for **Tomba! Recomp**, the Archipelago edition of the
+[Tomba! recompilation](https://github.com/FuzzynessUK/TombaRecomp). It is maintained by FuzzynessUK; report problems
+on the [Tomba! Recomp issue tracker](https://github.com/FuzzynessUK/TombaRecomp/issues).
+
+It is a modified version of [Tomba! Archipelago](https://github.com/T4g1/ArchipelagoTomba) v1.6.1 by T4g1 and
+bosshunter, the BizHawk world (the game "Tomba!"). The logic, locations and much of the notes below are theirs;
+this edition changes the game name, the client (built into the recomp instead of BizHawk), the inventory, the
+100 Year Old Chest and Ready Set Go rules, the popups and more. Problems with this edition are not theirs to fix.
+
+The notes below are from the original world.
 
 ## Technical stuff
 
