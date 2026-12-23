@@ -2367,3 +2367,9 @@ extern "C" int tomba_ap_butterfly_spawn_chance(void) {
     int64_t n = tomba_ap_game::slot_value("leaf_butterfly_spawn_chance").as_int(0);
     return n >= 0 && n <= 3 ? (int)n : 0;
 }
+
+/* For the Offline Randomizer (tomba_offline_rando.cpp): the Tomba world
+ * version this build plays, sent as its slot data's world_version. */
+extern "C" const char* tomba_ap_world_version(void) {
+    return tomba_ap_game::kWorldVersion;
+}

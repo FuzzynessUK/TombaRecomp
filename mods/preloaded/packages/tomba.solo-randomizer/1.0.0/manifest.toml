@@ -1,0 +1,23 @@
+format_version = 5
+id = "tomba.solo-randomizer"
+version = "1.0.0"
+name = "Solo Randomizer"
+author = "FuzzynessUK"
+description = "Shuffle Tomba's items on your own, without an Archipelago server. Make a seed in the launcher's Solo Randomizer window."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SCUS-94236"
+disc_sha256 = "25ada3dd51e70eb9f9218cd83fb02d73139750229fb44b012d62d183ab32eb13"
+
+[[feature]]
+id = "solo-randomizer"
+name = "Solo Randomizer"
+description = "Plays a randomizer seed made in the launcher's Solo Randomizer window (or a random one) when you start a new game. Uses the same logic as the Archipelago world, so every seed can be finished. Works with the Archipelago mod on or off; an Archipelago connection takes over from it."
+group = "Archipelago"
+default_enabled = false
+
+[[plugin]]
+feature = "solo-randomizer"
+id = "tomba.solo-randomizer"

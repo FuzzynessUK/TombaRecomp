@@ -30,6 +30,7 @@
  * client gives the sprite for each such flag (tomba_ap_sprites_set).
  */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -463,9 +464,9 @@ static int cmd_sprite_dump(const char* args, char* out, int cap) {
 
 PSX_MOD_CONSTRUCTOR(tomba_register_ap_sprites) {
     (void)psx_mod_register_command("sprite_dump", cmd_sprite_dump);
-    (void)psx_mod_register_instruction_plugin("tomba.archipelago", SITE_DESCRIPTOR,
+    (void)tomba_ap_register_instruction(SITE_DESCRIPTOR,
                                               SITE_DESCRIPTOR_WORD, on_descriptor);
-    (void)psx_mod_register_instruction_plugin("tomba.archipelago", SITE_BANK, SITE_BANK_WORD, on_bank);
+    (void)tomba_ap_register_instruction(SITE_BANK, SITE_BANK_WORD, on_bank);
     (void)psx_mod_register_command("sprite_log", cmd_sprite_log);
     (void)psx_mod_register_command("sprite_force", cmd_sprite_force);
 }

@@ -39,6 +39,7 @@ namespace {
     std::string slot_name;          // guarded by queue_mutex
     std::atomic<bool> active{ false };
     std::atomic<bool> deathlink_on{ false };
+    std::atomic<const OfflineServer*> offline{ nullptr };   // the Offline Randomizer, if any
 
     // APCpp's thread only (or with it stopped):
     // Indices of notified items whose "Received X from Y" message has not
@@ -261,6 +262,7 @@ bool connect(const ConnectInfo& info) {
 // Connects as `game_name`. attempt_mutex is held.
 static bool start(const ConnectInfo& info, const char* game_name) {
     OurCall guard;
+    offline = nullptr;   // a real room replaces the Offline Randomizer
     disconnect();
     {
         std::lock_guard<std::mutex> lock{ queue_mutex };
@@ -322,7 +324,8 @@ void disconnect() {
 Status status() {
     OurCall guard;
     if (!AP_IsInit()) {
-        return Status::Idle;
+        const OfflineServer* o = offline.load();
+        return o ? o->status() : Status::Idle;
     }
     AP_ConnectionStatus s = AP_GetConnectionStatus();
     if (s == AP_ConnectionStatus::ConnectionRefused && active) {
@@ -361,6 +364,10 @@ int our_slot() {
 
 void send_locations(const std::vector<int64_t>& location_ids) {
     OurCall guard;
+    if (const OfflineServer* o = offline.load(); o && !AP_IsInit()) {
+        if (!location_ids.empty()) o->send_locations(location_ids);
+        return;
+    }
     if (!active || location_ids.empty()) {
         return;
     }
@@ -369,12 +376,17 @@ void send_locations(const std::vector<int64_t>& location_ids) {
 
 void send_goal_complete() {
     OurCall guard;
+    if (const OfflineServer* o = offline.load(); o && !AP_IsInit()) {
+        o->send_goal_complete();
+        return;
+    }
     if (active) {
         AP_StoryComplete();
     }
 }
 
 std::string our_name() {
+    if (const OfflineServer* o = offline.load(); o && !AP_IsInit()) return o->name;
     std::lock_guard<std::mutex> lock{ queue_mutex };
     return slot_name;
 }
@@ -419,5 +431,34 @@ bool poll_message(Message& out) {
     out = std::move(messages.front());
     messages.pop_front();
     return true;
+}
+}
+
+namespace tombaap {
+void set_offline(const OfflineServer* server) {
+    OurCall guard;
+    if (server && AP_IsInit()) return;   // a real room is running: it wins
+    {
+        std::lock_guard<std::mutex> lock{ queue_mutex };
+        events.clear();
+        messages.clear();
+        item_index = 0;
+    }
+    offline = server;
+}
+
+bool offline_active() {
+    return offline.load() != nullptr && !AP_IsInit();
+}
+
+void offline_push_event(Event e) {
+    if (!offline_active()) return;
+    push_event(std::move(e));
+}
+
+void offline_push_message(Message m) {
+    if (!offline_active()) return;
+    std::lock_guard<std::mutex> lock{ queue_mutex };
+    if (messages.size() < max_queued) messages.push_back(std::move(m));
 }
 }

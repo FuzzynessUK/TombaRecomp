@@ -16,6 +16,7 @@
  * (8009C333 is 1 by then, so he leaves). In any state the game can reach
  * in the usual order nothing changes. */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 
@@ -69,10 +70,10 @@ static void on_talk2_gone(struct CPUState* cpu, uint32_t pc) {
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_yan) {
-    (void)psx_mod_register_instruction_plugin(PLUGIN, 0x8012CFC8u, 0x10400006u, on_spawn_hide_and_seek); /* beq v0,zero */
-    (void)psx_mod_register_instruction_plugin(PLUGIN, 0x8012CFDCu, 0x10400004u, on_spawn_gone);          /* beq v0,zero */
-    (void)psx_mod_register_instruction_plugin(PLUGIN, 0x8012F420u, 0x1462000Bu, on_talk_hide_and_seek);  /* bne v1,v0 */
-    (void)psx_mod_register_instruction_plugin(PLUGIN, 0x8012F434u, 0x14400006u, on_talk_gone);           /* bne v0,zero */
-    (void)psx_mod_register_instruction_plugin(PLUGIN, 0x8012F670u, 0x14500012u, on_talk2_hide_and_seek); /* bne v0,s0 */
-    (void)psx_mod_register_instruction_plugin(PLUGIN, 0x8012F684u, 0x1440000Du, on_talk2_gone);          /* bne v0,zero */
+    (void)tomba_ap_register_instruction(0x8012CFC8u, 0x10400006u, on_spawn_hide_and_seek); /* beq v0,zero */
+    (void)tomba_ap_register_instruction(0x8012CFDCu, 0x10400004u, on_spawn_gone);          /* beq v0,zero */
+    (void)tomba_ap_register_instruction(0x8012F420u, 0x1462000Bu, on_talk_hide_and_seek);  /* bne v1,v0 */
+    (void)tomba_ap_register_instruction(0x8012F434u, 0x14400006u, on_talk_gone);           /* bne v0,zero */
+    (void)tomba_ap_register_instruction(0x8012F670u, 0x14500012u, on_talk2_hide_and_seek); /* bne v0,s0 */
+    (void)tomba_ap_register_instruction(0x8012F684u, 0x1440000Du, on_talk2_gone);          /* bne v0,zero */
 }

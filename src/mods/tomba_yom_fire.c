@@ -23,6 +23,7 @@
  * Hook: the op dispatch, sltiu v0,v1,27 with v1 = op, s0 = step pointer
  * (op, arg halves), s1 = the man. */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 
@@ -67,5 +68,5 @@ static void on_yom_op(struct CPUState* cpu, uint32_t pc) {
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_yom_fire) {
-    (void)psx_mod_register_instruction_plugin(PLUGIN, SITE_YOM_OP_DISPATCH, SLTIU_V0_V1_27, on_yom_op);
+    (void)tomba_ap_register_instruction(SITE_YOM_OP_DISPATCH, SLTIU_V0_V1_27, on_yom_op);
 }

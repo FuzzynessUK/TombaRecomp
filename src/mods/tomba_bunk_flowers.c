@@ -25,6 +25,7 @@
  * in from the Lava Caves (state 5) - the flight then never finished.
  */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 
@@ -91,9 +92,9 @@ static void bird_take_flowers(struct CPUState* cpu, uint32_t pc) {
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_bunk_flowers) {
-    (void)psx_mod_register_instruction_plugin("tomba.archipelago", BIRD_USED_TEST, BIRD_USED_WORD,
+    (void)tomba_ap_register_instruction(BIRD_USED_TEST, BIRD_USED_WORD,
                                               bird_flower_used);
-    (void)psx_mod_register_instruction_plugin("tomba.archipelago", BIRD_TAKE_TEST, BIRD_TAKE_WORD,
+    (void)tomba_ap_register_instruction(BIRD_TAKE_TEST, BIRD_TAKE_WORD,
                                               bird_take_flowers);
 }
 

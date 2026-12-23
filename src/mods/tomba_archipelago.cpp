@@ -22,6 +22,7 @@ extern "C" {
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <atomic>
 #include <deque>
 #include <fstream>
 #include <mutex>
@@ -211,10 +212,36 @@ namespace {
         tomba_ap_game::on_vblank();
     }
 
+    // The client's start, shared with the Solo Randomizer (which plays its
+    // seeds through this client even with the Archipelago mod off). Guest
+    // memory is reserved here, at activation and only once: a reservation
+    // changes the savestate layout.
+    std::atomic<bool> g_client_started{ false };
+    std::atomic<bool> g_feature_active{ false };   // the Archipelago mod is on
+    void client_start() {
+        if (!g_client_started.exchange(true)) tomba_ap_sprites_session_start();
+    }
+
     void archipelago_activate(void) {
-        tomba_ap_sprites_session_start();
+        g_feature_active = true;
+        client_start();
         connect_from_env_once();
     }
+}
+
+/* For the Solo Randomizer (tomba_offline_rando.cpp): start the client at its
+ * own activation, and run the client's per-frame side when the Archipelago
+ * mod is off (when it is on, its own plugin does). */
+extern "C" void tomba_ap_client_start(void) {
+    client_start();
+}
+extern "C" void tomba_ap_client_vblank_if_off(void) {
+    if (!g_feature_active) archipelago_vblank();
+}
+/* tomba_ap_hooks.c: the Solo Randomizer's copies of the client's hooks
+ * stand down while the Archipelago mod's own run */
+extern "C" int tomba_ap_feature_active(void) {
+    return g_feature_active ? 1 : 0;
 }
 
 /* For other Tomba mods (C): nonzero while an Archipelago session is set up,

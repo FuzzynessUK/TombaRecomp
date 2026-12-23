@@ -35,6 +35,7 @@
  * All are vanilla whenever 0x08 = FF implies stage 4. The area code is an
  * overlay: the hooks check the surrounding instructions before acting. */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -124,8 +125,8 @@ static int cmd_masakari_swim(const char* args, char* out, int cap) {
 
 PSX_MOD_CONSTRUCTOR(tomba_register_masakari_swim) {
     (void)psx_mod_register_command("masakari_swim", cmd_masakari_swim);
-    (void)psx_mod_register_instruction_plugin(PLUGIN, CHARLES_TEST, CHARLES_TEST_WORD, charles_test);
-    (void)psx_mod_register_instruction_plugin(PLUGIN, RIVER_TEST, RIVER_TEST_WORD, river_test);
-    (void)psx_mod_register_instruction_plugin(PLUGIN, CLIFF_TEST, CLIFF_TEST_WORD, cliff_test);
-    (void)psx_mod_register_instruction_plugin(PLUGIN, WALL_TEST, WALL_TEST_WORD, wall_test);
+    (void)tomba_ap_register_instruction(CHARLES_TEST, CHARLES_TEST_WORD, charles_test);
+    (void)tomba_ap_register_instruction(RIVER_TEST, RIVER_TEST_WORD, river_test);
+    (void)tomba_ap_register_instruction(CLIFF_TEST, CLIFF_TEST_WORD, cliff_test);
+    (void)tomba_ap_register_instruction(WALL_TEST, WALL_TEST_WORD, wall_test);
 }

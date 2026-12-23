@@ -12,6 +12,7 @@
  * around it first. Emulation thread.
  */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -72,7 +73,7 @@ static int cmd_butterfly_spawn(const char* args, char* out, int cap) {
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_butterflies) {
-    (void)psx_mod_register_instruction_plugin(PLUGIN, FOREST_TEST, FOREST_TEST_WORD, forest_roll);
-    (void)psx_mod_register_instruction_plugin(PLUGIN, JUNGLE_TEST, JUNGLE_TEST_WORD, jungle_roll);
+    (void)tomba_ap_register_instruction(FOREST_TEST, FOREST_TEST_WORD, forest_roll);
+    (void)tomba_ap_register_instruction(JUNGLE_TEST, JUNGLE_TEST_WORD, jungle_roll);
     (void)psx_mod_register_command("butterfly_spawn", cmd_butterfly_spawn);
 }

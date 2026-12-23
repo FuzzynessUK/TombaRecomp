@@ -17,6 +17,7 @@
  * overlay comes back from the disc unpatched): he threw Tomba out.
  */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -54,6 +55,6 @@ static int cmd_chicks_apply(const char* args, char* out, int cap) {
 
 PSX_MOD_CONSTRUCTOR(tomba_register_chicks) {
     for (unsigned i = 0; i < sizeof(k_sites) / sizeof(k_sites[0]); ++i)
-        (void)psx_mod_register_instruction_plugin(PLUGIN, k_sites[i] + 0x0C, SLTI_V0_V1_4, on_compare);
+        (void)tomba_ap_register_instruction(k_sites[i] + 0x0C, SLTI_V0_V1_4, on_compare);
     (void)psx_mod_register_command("chicks_apply", cmd_chicks_apply);
 }

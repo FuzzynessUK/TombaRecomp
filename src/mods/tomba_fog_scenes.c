@@ -16,6 +16,7 @@
  * Fix: outside the village (area 0) the test reads the fog as cleared, so
  * the game plays on as it does in vanilla. Event 0x02 itself is untouched. */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -52,5 +53,5 @@ static int cmd_fog_scenes(const char* args, char* out, int cap) {
 
 PSX_MOD_CONSTRUCTOR(tomba_register_fog_scenes) {
     (void)psx_mod_register_command("fog_scenes", cmd_fog_scenes);
-    (void)psx_mod_register_instruction_plugin(PLUGIN, FOG_TEST, FOG_TEST_WORD, fog_test);
+    (void)tomba_ap_register_instruction(FOG_TEST, FOG_TEST_WORD, fog_test);
 }

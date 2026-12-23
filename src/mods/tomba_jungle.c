@@ -6,6 +6,7 @@
  * instead, by the client.)
  */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 
@@ -40,7 +41,7 @@ static void on_bomb_event(struct CPUState* cpu, uint32_t pc) {
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_coconut) {
-    (void)psx_mod_register_instruction_plugin(PLUGIN, SITE_BOMB, BEQ_V1_ZERO_GONE, on_bomb_event);
+    (void)tomba_ap_register_instruction(SITE_BOMB, BEQ_V1_ZERO_GONE, on_bomb_event);
 }
 
 /* A Hungry Monkey (event 0xA6, Village of All Beginnings) with the Animal Dash
@@ -69,5 +70,5 @@ static void on_monkey_dash(struct CPUState* cpu, uint32_t pc) {
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_monkey_dash) {
-    (void)psx_mod_register_instruction_plugin(PLUGIN, SITE_MONKEY_DASH, ANDI_V0_DASH, on_monkey_dash);
+    (void)tomba_ap_register_instruction(SITE_MONKEY_DASH, ANDI_V0_DASH, on_monkey_dash);
 }

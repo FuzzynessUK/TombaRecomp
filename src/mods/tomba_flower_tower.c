@@ -16,6 +16,7 @@
  * waited a second at the count of 4 with no 0x2D dwarf in the room, the
  * count is set to 5 for them, as he would have done. */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 #include <stdio.h>
@@ -106,5 +107,5 @@ static int cmd_flower_tower(const char* args, char* out, int cap) {
 
 PSX_MOD_CONSTRUCTOR(tomba_register_flower_tower) {
     (void)psx_mod_register_command("flower_tower", cmd_flower_tower);
-    (void)psx_mod_register_instruction_plugin(PLUGIN, KEEP_TEST, KEEP_TEST_WORD, keep_test);
+    (void)tomba_ap_register_instruction(KEEP_TEST, KEEP_TEST_WORD, keep_test);
 }

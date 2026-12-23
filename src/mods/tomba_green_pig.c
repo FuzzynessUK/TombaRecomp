@@ -17,6 +17,7 @@
  * still in here: the door is there until he is caught. Vanilla never has
  * the bit without the event, so it is not changed. */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 
@@ -34,5 +35,5 @@ static void on_green_pig_door(struct CPUState* cpu, uint32_t pc) {
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_green_pig) {
-    (void)psx_mod_register_instruction_plugin(PLUGIN, SITE_GREEN_PIG_DOOR, ANDI_V0_FIRE_OUT, on_green_pig_door);
+    (void)tomba_ap_register_instruction(SITE_GREEN_PIG_DOOR, ANDI_V0_FIRE_OUT, on_green_pig_door);
 }

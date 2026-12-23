@@ -85,6 +85,23 @@ namespace tombaap {
 
     bool poll_event(Event& out);
     bool poll_message(Message& out);
+
+    // An offline stand-in for the server (the Offline Randomizer mod,
+    // tomba_offline_rando.cpp): while one is set and APCpp is not running,
+    // status(), send_locations(), send_goal_complete() and our_name() are
+    // its, and its events and messages go through the same queues the game
+    // side reads, so the game side cannot tell it from a real room.
+    struct OfflineServer {
+        Status (*status)();
+        void (*send_locations)(const std::vector<int64_t>& location_ids);
+        void (*send_goal_complete)();
+        const char* name;
+    };
+    // nullptr ends it. Ignored while APCpp is running.
+    void set_offline(const OfflineServer* server);
+    bool offline_active();
+    void offline_push_event(Event e);
+    void offline_push_message(Message m);
 }
 
 #endif

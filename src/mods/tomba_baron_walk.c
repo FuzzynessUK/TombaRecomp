@@ -15,6 +15,7 @@
  * where the walk put him last frame (pushed back), he goes on from there.
  */
 #include "mod_plugins.h"
+#include "tomba_ap_hooks.h"
 #include "cpu_state.h"
 #include <stdint.h>
 
@@ -42,5 +43,5 @@ static void baron_walk(struct CPUState* cpu, uint32_t pc) {
 }
 
 PSX_MOD_CONSTRUCTOR(tomba_register_baron_walk) {
-    (void)psx_mod_register_instruction_plugin("tomba.archipelago", WALK_STORE, WALK_STORE_WORD, baron_walk);
+    (void)tomba_ap_register_instruction(WALK_STORE, WALK_STORE_WORD, baron_walk);
 }

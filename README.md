@@ -75,6 +75,33 @@ The apworld and YAML are also in this repository at
 Items arrive and checks are sent while you play. Saves are in `saves/` inside
 the game folder.
 
+### Solo Randomizer (no Archipelago server)
+
+You can also play a randomized Tomba! on your own, with no Archipelago server,
+apworld or YAML. The game makes the seed itself, with the same logic as the
+Archipelago world, so every seed can be finished and every location reached.
+
+1. In the launcher's **Mods** page, turn on **Solo Randomizer**. The
+   Archipelago mod can be on or off.
+2. Press **Solo Randomizer** at the top of the launcher. Choose your options
+   (**Open World**, **Start with Baron**, **Start with Funky Parasol**), then
+   press **Random** for a random seed, or type a seed number. Press
+   **Generate**.
+3. Press **Launch** and start a **New Game**. That new game plays the seed.
+
+- Each save remembers its own seed, so you can keep several solo games and
+  load any of them later. A save without a seed plays the normal game.
+- Finding an item shows its name in the game's own text box, as it does in
+  Archipelago.
+- Every seed writes a **spoiler log** to the `Spoiler Log` folder in the game
+  folder: the starting items, the playthrough step by step, and every
+  location's item. **Show spoiler log** in the Solo Randomizer window shows it.
+  A new seed replaces the old log.
+- With no seed set, each new game plays a new random seed with the options you
+  chose.
+- If you connect to an Archipelago room, the room takes over and the Solo
+  Randomizer stays off.
+
 ### Recommended mods
 
 Set these in the launcher's **Mods** page. The
@@ -84,6 +111,7 @@ them too, with what each setting does.
 | Mod | Setting | Why |
 | --- | --- | --- |
 | **Archipelago** | On | Required: the multiworld client. |
+| **Solo Randomizer** | On to play a [solo seed](#solo-randomizer-no-archipelago-server) | Plays seeds without a server. An Archipelago connection takes over from it. |
 | **Check Tracker** | On | A window listing every event, chest and item by area, coloured by whether you can reach it. **F2** shows or hides it; **F4** opens its settings. |
 | **Fast Tomba** | On, with all options on, including **Fast cutscenes** | Cuts the waiting out of event scenes and NPC talks. |
 | **Hold X to Skip Text** | On | Text appears at once; hold Cross to turn pages. |
