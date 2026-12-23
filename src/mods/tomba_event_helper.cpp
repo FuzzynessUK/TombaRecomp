@@ -48,6 +48,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -275,7 +276,14 @@ std::string g_font_path;
 
 const char* kColNames[4] = {"unobtained", "obtained", "completable", "completed"};
 
+// The game folder: the exe's, or (Linux AppImage) the writable data folder
+// AppRun runs the game from (the exe is inside the read-only image)
 std::string exe_dir() {
+    if (std::getenv("TOMBA_RECOMP_APPIMAGE_PATH")) {
+        std::error_code ec;
+        std::filesystem::path cwd = std::filesystem::current_path(ec);
+        if (!ec) return cwd.string() + "/";
+    }
     const char* base = SDL_GetBasePath();
     return base ? std::string(base) : std::string();
 }

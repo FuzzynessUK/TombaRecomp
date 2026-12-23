@@ -355,7 +355,15 @@ std::vector<std::vector<int>> playthrough(const Config& cfg, const std::vector<i
 #ifndef TOR_STANDALONE_TEST
 // ---- settings: the launcher's Solo Randomizer window ----
 
+// The game folder: the exe's, or (Linux AppImage) the writable data folder
+// AppRun runs the game from: the exe itself is inside the read-only image,
+// and SDL resolves the data folder's symlink to it
 std::filesystem::path exe_dir() {
+    if (std::getenv("TOMBA_RECOMP_APPIMAGE_PATH")) {
+        std::error_code ec;
+        std::filesystem::path cwd = std::filesystem::current_path(ec);
+        if (!ec) return cwd;
+    }
     const char* base = SDL_GetBasePath();
     return base ? std::filesystem::path(base) : std::filesystem::path();
 }
