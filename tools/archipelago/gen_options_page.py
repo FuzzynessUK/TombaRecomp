@@ -195,6 +195,7 @@ def build_options():
 # What the README recommends for each mod feature: (feature id, setting, note).
 MOD_PLAN = [
     ("Required", [("archipelago", "On", "The multiworld client. Connect from the launcher's Archipelago button.")]),
+    ("Solo Play", [("solo-randomizer", "On to play solo", "Randomized seeds without a server: the launcher's Solo Randomizer button makes the seed, then start a New Game. An Archipelago connection takes over from it.")]),
     ("Recommended", [
         ("event-helper", "On", ""),
         ("fast-tomba", "On", "With every option on, including Fast cutscenes."),
